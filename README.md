@@ -114,3 +114,9 @@ Run it when LADOT adds, moves or removes a camera. A status change alone needs n
 - `scripts/fetch_route_fixtures.mjs`: saves real routes for the tests
 - `tests/`: the tests
 - `vendor/`: MapLibre GL JS 6.18.0
+
+## License
+
+The original source code is available under the [MIT License](LICENSE).
+External data and services keep their own terms.
+See [third-party notices](THIRD_PARTY_NOTICES.md) for bundled code and fonts.
