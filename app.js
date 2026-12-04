@@ -54,7 +54,7 @@ const el = {
   dock: $('#dock'), search: $('#search'), input: $('#q'), clear: $('#clear'), locate: $('#locate'),
   suggest: $('#suggest'), panel: $('#panel'), grip: $('#grip'), body: $('#body'),
   view: $('#view'), foot: $('#foot'), status: $('#status'),
-  studio: $('#studio'), coords: $('#coords'),
+  studio: $('#studio'), coords: $('#coords'), tour: $('#tour'), toast: $('#edition-toast'),
   near: $('#near'), trip: $('#trip'), from: $('#from'), to: $('#to'), openTrip: $('#open-trip'),
   closeTrip: $('#close-trip'), clearFrom: $('#clear-from'), clearTo: $('#clear-to'),
   swap: $('#swap'), locateFrom: $('#locate-from'),
@@ -101,8 +101,25 @@ function announce(text) {
 
 let artLayer = null;
 let hoveredOid = null;
+let toastTimer = 0;
+let lastTourOid = null;
 
-function applyEdition(id, { persist = true, announceChange = true } = {}) {
+function showEditionToast(text) {
+  if (!el.toast || !text) return;
+  el.toast.textContent = text;
+  el.toast.classList.add('is-showing');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.toast.classList.remove('is-showing'), 2200);
+}
+
+function flashSearchSheen() {
+  if (reduceMotion) return;
+  el.search.classList.remove('is-sheen');
+  void el.search.offsetWidth;
+  el.search.classList.add('is-sheen');
+}
+
+function applyEdition(id, { persist = true, announceChange = true, waveAt = null } = {}) {
   const ed = EDITIONS[id] ?? EDITIONS.atlas;
   state.edition = ed.id;
   el.root.dataset.edition = ed.id;
@@ -113,8 +130,29 @@ function applyEdition(id, { persist = true, announceChange = true } = {}) {
   }
   if (persist) writeStoredEdition(ed.id);
   if (styleReady && map) paintMapEdition(map, ed.id);
-  artLayer?.kick();
-  if (announceChange) announce(`${ed.name}.`);
+  if (waveAt) artLayer?.triggerEditionWave(waveAt.x, waveAt.y, ed.id);
+  else artLayer?.kick();
+  if (announceChange) {
+    showEditionToast(ed.stamp);
+    announce(`${ed.name}.`);
+  }
+}
+
+function spotlightRandomCamera() {
+  if (!state.cameras.length) return;
+  artLayer?.stopDrivePreview({ notify: false });
+  if (el.tour && !reduceMotion) {
+    el.tour.classList.remove('is-snapping');
+    void el.tour.offsetWidth;
+    el.tour.classList.add('is-snapping');
+  }
+  const active = state.cameras.filter((c) => ['warn', 'fine'].includes(statusOf(c.status).key));
+  const pool = active.length > 1 ? active : state.cameras;
+  const fresh = pool.filter((c) => c.oid !== state.selected && c.oid !== lastTourOid);
+  const choices = fresh.length ? fresh : pool;
+  const pick = choices[Math.floor(Math.random() * choices.length)];
+  lastTourOid = pick.oid;
+  select(pick.oid, { from: 'map' });
 }
 
 function setHovered(oid) {
@@ -135,8 +173,15 @@ let styleReady = false;
 applyEdition(state.edition, { persist: false, announceChange: false });
 
 el.studio?.addEventListener('click', (e) => {
+  if (e.target.closest('#tour')) {
+    spotlightRandomCamera();
+    return;
+  }
   const btn = e.target.closest('[data-edition]');
-  if (btn) applyEdition(btn.dataset.edition);
+  if (btn) {
+    const r = btn.getBoundingClientRect();
+    applyEdition(btn.dataset.edition, { waveAt: { x: r.left + r.width / 2, y: r.top + r.height / 2 } });
+  }
 });
 
 /* ---------- Data ---------- */
@@ -633,10 +678,12 @@ async function setOrigin(origin) {
   handMoved = false;
   frameResults();
   syncURL();
-  artLayer?.kick();
   if (origin) {
+    artLayer?.triggerOriginPing(origin.lon, origin.lat);
     focusHeading();
     announce(summary());
+  } else {
+    artLayer?.kick();
   }
 }
 
@@ -660,18 +707,20 @@ function select(oid, { from = 'list' } = {}) {
   }
   state.selected = oid;
   setHovered(null);
+  artLayer?.stopDrivePreview({ notify: false });
   syncMarkers();
   render();
   syncURL();
-  artLayer?.kick();
   const cam = oid == null ? null : state.cameras.find((c) => c.oid === oid);
   if (cam) {
     if (phone.matches && state.sheet !== 'half') setSheet('half');
     focusCamera(cam);
+    artLayer?.triggerShutter(cam.lon, cam.lat, statusOf(cam.status).key);
     focusHeading();
     announce(`${cam.street}, ${cam.from} to ${cam.to}. ${statusOf(cam.status).label}.`);
     return;
   }
+  artLayer?.kick();
   // Back to the list: same scroll place, and focus returns to what opened the camera.
   el.body.scrollTop = state.listScroll;
   frameResults();
@@ -709,6 +758,7 @@ function rowHTML(cam, side = null) {
 }
 
 const SHARE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5"/><path d="m7.5 8 4.5-4.5L16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/></svg>';
+const PREVIEW_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6.5v11l9-5.5-9-5.5Z"/></svg>';
 /** A button that shares the page as it is now: the address, the drive or the camera are in the link. */
 const shareHTML = (label = 'Share') => `<button type="button" class="btn btn--quiet" data-share>${SHARE_ICON}<span>${label}</span></button>`;
 
@@ -928,13 +978,60 @@ async function shareView(button) {
   try {
     await navigator.clipboard.writeText(url);
     label.textContent = 'Link copied';
+    button.classList.add('is-copied');
     announce('Link copied.');
   } catch {
     label.textContent = 'Copy the address bar';
     announce('This browser blocked the copy. Copy the link from the address bar.');
   }
   clearTimeout(button.copyTimer);
-  button.copyTimer = setTimeout(() => { if (button.isConnected) label.textContent = before; }, 2400);
+  button.copyTimer = setTimeout(() => {
+    if (button.isConnected) {
+      label.textContent = before;
+      button.classList.remove('is-copied');
+    }
+  }, 2400);
+}
+
+function setPassingRow(oid) {
+  for (const row of el.view.querySelectorAll('.row.is-passing')) {
+    row.classList.remove('is-passing');
+  }
+  if (oid == null) return;
+  const match = [...el.view.querySelectorAll('#view > ol.cams .row[data-oid]')]
+    .find((r) => r.dataset.oid === String(oid));
+  if (match) {
+    match.classList.add('is-passing');
+    match.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+}
+
+function syncPreviewButton(active) {
+  const btn = el.view.querySelector('[data-preview]');
+  if (!btn) return;
+  btn.classList.toggle('is-active', active);
+  btn.setAttribute('aria-pressed', String(active));
+  const label = btn.querySelector('span');
+  if (label) label.textContent = active ? 'Stop preview' : 'Preview drive';
+}
+
+function toggleDrivePreview() {
+  if (!artLayer || state.mode !== 'trip' || !state.trip.routes[state.trip.pick]) return;
+  if (artLayer.isPreviewing()) {
+    artLayer.stopDrivePreview({ notify: true });
+    announce('Drive preview stopped.');
+    return;
+  }
+  frameResults({ quick: true });
+  syncPreviewButton(true);
+  announce('Previewing the drive.');
+  artLayer.startDrivePreview({
+    onProgress: (oid) => setPassingRow(oid),
+    onDone: () => {
+      setPassingRow(null);
+      syncPreviewButton(false);
+    },
+  });
 }
 
 el.view.addEventListener('click', (e) => {
@@ -952,6 +1049,7 @@ el.view.addEventListener('click', (e) => {
   if (e.target.closest('[data-locate]')) { useMyLocation(el.input, el.locate); return; }
   const share = e.target.closest('[data-share]');
   if (share) { shareView(share); return; }
+  if (e.target.closest('[data-preview]')) { toggleDrivePreview(); return; }
   if (e.target.closest('[data-retry]')) { planTrip(); return; }
   if (e.target.closest('[data-back]')) select(null);
 });
@@ -1265,6 +1363,7 @@ async function choose(place) {
     done();
   }
   if (!current(input, mine)) return; // a newer action took over
+  flashSearchSheen();
   usePlace(input, { lat: found.lat, lon: found.lon, label: place.label, kind: 'address' });
 }
 
@@ -1592,6 +1691,9 @@ function tripHTML() {
   const row = (h) => rowHTML(byOid.get(h.oid), `<span class="dist">${tripMiles(h.at)}</span>`);
   const those = crossed.length === 1 ? ['this street', 'it'] : ['these streets', 'them'];
 
+  const previewing = Boolean(artLayer?.isPreviewing());
+  const previewBtn = `<button type="button" class="btn btn--quiet${previewing ? ' is-active' : ''}" data-preview aria-pressed="${previewing}">${PREVIEW_ICON}<span>${previewing ? 'Stop preview' : 'Preview drive'}</span></button>`;
+
   return `
     <h1 class="count">
       <span class="count__n">${n}</span>
@@ -1599,7 +1701,7 @@ function tripHTML() {
     </h1>
     <p class="mix">${mix}</p>
     ${n ? meterSVG(hitGroups, n) : ''}
-    ${t.from?.kind === 'address' && t.to?.kind === 'address' ? `<div class="actions actions--tight">${shareHTML('Share this drive')}</div>` : ''}
+    <div class="actions actions--tight">${t.from?.kind === 'address' && t.to?.kind === 'address' ? shareHTML('Share this drive') : ''}${previewBtn}</div>
     ${notice}${mapNotice()}
     ${chooser}
     ${n ? `<h2>On the way, in driving order</h2><ol class="cams">${hits.map(row).join('')}</ol>` : ''}
@@ -1616,6 +1718,7 @@ let tripTicket = 0; // guards the route: a swap, a new end or a closed drive dro
 async function planTrip({ preferKind = null, keepSelected = null, report = true } = {}) {
   const t = state.trip;
   const mine = ++tripTicket;
+  artLayer?.stopDrivePreview({ notify: false });
   state.selected = null;
   state.crossedOpen = false;
   t.routes = [];
@@ -1691,6 +1794,7 @@ function clearEnd(which) {
 function pickRoute(i) {
   const t = state.trip;
   if (!t.routes[i] || i === t.pick) return;
+  artLayer?.stopDrivePreview({ notify: false });
   t.pick = i;
   state.selected = null;
   state.crossedOpen = false;
@@ -1717,6 +1821,7 @@ function showMode() {
   el.near.hidden = trip;
   el.trip.hidden = !trip;
   dismiss();
+  flashSearchSheen();
   setSheet(state.sheet); // the search bar changed height
 }
 
@@ -1742,6 +1847,7 @@ function openTrip() {
 
 function closeTrip() {
   if (state.mode !== 'trip') return;
+  artLayer?.stopDrivePreview({ notify: false });
   for (const input of inputs) bump(input);
   tripTicket += 1;
   const back = state.trip.from;
@@ -1768,6 +1874,11 @@ el.closeTrip.addEventListener('click', closeTrip);
 el.swap.addEventListener('click', () => {
   const t = state.trip;
   const preferKind = t.routes[t.pick]?.kind ?? null;
+  if (!reduceMotion) {
+    el.swap.classList.remove('is-spinning');
+    void el.swap.offsetWidth;
+    el.swap.classList.add('is-spinning');
+  }
   bump(el.from);
   bump(el.to);
   [t.from, t.to] = [t.to, t.from];

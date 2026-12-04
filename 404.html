@@ -16,14 +16,17 @@
     <div class="lost__art" aria-hidden="true">
       <svg viewBox="0 0 240 120">
         <rect x="0" y="0" width="240" height="120" rx="10" class="lost__sky"/>
+        <path class="lost__cloud" d="M22 30 H58 Q63 30 63 26 Q63 22 56 22 Q53 18 45 18 Q38 18 36 22 H24 Q19 22 19 26 Q19 30 22 30 Z"/>
         <circle cx="188" cy="48" r="24" class="lost__sun"/>
         <path d="M0 92 Q50 72 110 84 T240 76 L240 120 L0 120 Z" class="lost__hill"/>
         <g transform="translate(88 18)">
           <rect x="29" y="56" width="6" height="46" class="lost__post"/>
-          <rect x="10" y="10" width="44" height="44" rx="5" transform="rotate(45 32 32)" class="lost__diamond"/>
-          <rect x="14" y="14" width="36" height="36" rx="3" transform="rotate(45 32 32)" class="lost__diamond-in"/>
-          <text x="32" y="30" text-anchor="middle" class="lost__sign-txt">DEAD</text>
-          <text x="32" y="42" text-anchor="middle" class="lost__sign-txt">END</text>
+          <g class="lost__sign-group">
+            <rect x="10" y="10" width="44" height="44" rx="5" transform="rotate(45 32 32)" class="lost__diamond"/>
+            <rect x="14" y="14" width="36" height="36" rx="3" transform="rotate(45 32 32)" class="lost__diamond-in"/>
+            <text x="32" y="30" text-anchor="middle" class="lost__sign-txt">DEAD</text>
+            <text x="32" y="42" text-anchor="middle" class="lost__sign-txt">END</text>
+          </g>
         </g>
       </svg>
     </div>

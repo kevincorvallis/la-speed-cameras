@@ -69,4 +69,39 @@ test.describe('studio editions', () => {
     await page.locator('#search').hover();
     await expect(page.locator('.cam.is-hovered')).toHaveCount(0);
   });
+
+  test('the spotlight button tours random cameras without leaking analytics events', async ({ page }) => {
+    const { errors } = await open(page);
+    await press(page.locator('#tour'));
+    await expect(page.locator('.detail')).toBeVisible();
+    await expect(page.locator('.gauge')).toBeVisible();
+    const first = await page.locator('#view h1').textContent();
+    await press(page.locator('#tour'));
+    await expect(page.locator('.detail')).toBeVisible();
+    const second = await page.locator('#view h1').textContent();
+    expect(first).toBeTruthy();
+    expect(second).toBeTruthy();
+    const events = await page.evaluate(() => [...(window.vaq || [])].filter(([kind]) => kind === 'event'));
+    expect(events).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test('preview drive animates along a mapped route and toggles cleanly', async ({ page }) => {
+    const { errors } = await open(page);
+    await press(page.locator('#open-trip'));
+    await page.locator('#from').fill('200 n');
+    await press(option(page, '200 North Spring'));
+    await page.locator('#to').fill('1685 main');
+    await press(option(page, '1685 Main'));
+    await expect(page.locator('.count__n')).toBeVisible();
+    const previewBtn = page.locator('[data-preview]');
+    await expect(previewBtn).toHaveText('Preview drive');
+    await press(previewBtn);
+    await expect(previewBtn).toHaveText('Stop preview');
+    await expect(previewBtn).toHaveAttribute('aria-pressed', 'true');
+    await press(previewBtn);
+    await expect(previewBtn).toHaveText('Preview drive');
+    await expect(previewBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(errors).toEqual([]);
+  });
 });

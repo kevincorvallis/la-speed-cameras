@@ -9,6 +9,7 @@ describe('editions metadata', () => {
     for (const id of EDITION_ORDER) {
       const ed = EDITIONS[id];
       assert.equal(ed.id, id);
+      assert.ok(ed.stamp && ed.name);
       assert.ok(ed.themeColor.startsWith('#'));
       assert.ok(['light', 'dark'].includes(ed.colorScheme));
       assert.ok(ed.map.background && ed.map.water && ed.map.motorwayInner);

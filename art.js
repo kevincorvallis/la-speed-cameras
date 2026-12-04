@@ -1,4 +1,4 @@
-// Artistic cartography, curated California print editions, and live procedural map overlay.
+// Artistic cartography, curated California print editions, and live procedural map choreography.
 // Pure ES module, zero dependencies, CSP-clean (no inline styles or external hosts).
 
 import { statusOf, circle, formatMiles } from './lib.js';
@@ -10,6 +10,7 @@ export const EDITIONS = {
   atlas: {
     id: 'atlas',
     label: 'Atlas',
+    stamp: 'PACIFIC LITHO · DAYLIGHT',
     name: 'Pacific Litho — sunlit California map edition',
     themeColor: '#005d47',
     colorScheme: 'light',
@@ -64,6 +65,7 @@ export const EDITIONS = {
       fine: '201, 42, 30',
       build: '91, 103, 112',
       accent: '200, 107, 60',
+      waterInk: '53, 97, 109',
       paper: '252, 249, 241',
       cometCore: '255, 252, 242',
       glowBoost: 0,
@@ -72,6 +74,7 @@ export const EDITIONS = {
   sunset: {
     id: 'sunset',
     label: 'Sunset',
+    stamp: 'GOLDEN HOUR · MULHOLLAND',
     name: 'Golden Hour — Mulholland twilight edition',
     themeColor: '#0e524a',
     colorScheme: 'light',
@@ -126,14 +129,16 @@ export const EDITIONS = {
       fine: '196, 36, 48',
       build: '102, 91, 105',
       accent: '236, 135, 91',
+      waterInk: '255, 226, 186',
       paper: '253, 245, 234',
       cometCore: '255, 244, 226',
-      glowBoost: 0.15,
+      glowBoost: 0.22,
     },
   },
   noir: {
     id: 'noir',
     label: 'Noir',
+    stamp: 'NOCTURNE · AFTER MIDNIGHT',
     name: 'Nocturne — Los Angeles after midnight edition',
     themeColor: '#121820',
     colorScheme: 'dark',
@@ -188,6 +193,7 @@ export const EDITIONS = {
       fine: '255, 79, 66',
       build: '138, 153, 170',
       accent: '217, 164, 65',
+      waterInk: '185, 210, 236',
       paper: '19, 24, 32',
       cometCore: '255, 248, 228',
       glowBoost: 1,
@@ -308,8 +314,10 @@ export function paintMapEdition(map, editionId) {
 /* ---------- Inline SVG editorial illustrations (zero inline style attributes) ---------- */
 
 /**
- * Mid-century California lithograph frieze for the overview panel:
- * Hollywood Hills, Griffith silhouette, LA palms, perspective boulevard & sun aperture.
+ * Living mid-century California lithograph frieze for the overview panel:
+ * Hollywood Hills, Griffith Observatory with night beacon, swaying LA palms,
+ * drifting coastal clouds, twinkling stars, perspective boulevard with cruising
+ * headlight spark, and a tiny roadside speed camera pole that glints softly.
  */
 export function skylineSVG() {
   return `
@@ -326,14 +334,18 @@ export function skylineSVG() {
         </defs>
         <g clip-path="url(#la-clip)">
           <rect x="0" y="0" width="364" height="78" fill="url(#la-sky)"/>
+          <g class="frieze__clouds">
+            <path class="frieze__cloud frieze__cloud--a" d="M18 22 H62 Q68 22 68 18 Q68 14 60 14 Q57 9 48 9 Q40 9 37 14 H22 Q16 14 16 18 Q16 22 18 22 Z"/>
+            <path class="frieze__cloud frieze__cloud--b" d="M188 18 H222 Q226 18 226 15 Q226 12 220 12 Q217 8 210 8 Q203 8 201 12 H190 Q186 12 186 15 Q186 18 188 18 Z"/>
+          </g>
           <g class="frieze__stars">
-            <circle cx="32" cy="14" r="0.9"/>
-            <circle cx="76" cy="22" r="0.7"/>
-            <circle cx="118" cy="11" r="1.0"/>
-            <circle cx="164" cy="18" r="0.7"/>
-            <circle cx="212" cy="12" r="0.9"/>
-            <circle cx="312" cy="14" r="0.8"/>
-            <circle cx="342" cy="24" r="0.7"/>
+            <circle cx="32" cy="14" r="0.95" class="frieze__star frieze__star--1"/>
+            <circle cx="76" cy="22" r="0.75" class="frieze__star frieze__star--2"/>
+            <circle cx="118" cy="11" r="1.05" class="frieze__star frieze__star--3"/>
+            <circle cx="164" cy="18" r="0.75" class="frieze__star frieze__star--1"/>
+            <circle cx="212" cy="12" r="0.95" class="frieze__star frieze__star--2"/>
+            <circle cx="312" cy="14" r="0.85" class="frieze__star frieze__star--3"/>
+            <circle cx="342" cy="24" r="0.75" class="frieze__star frieze__star--1"/>
           </g>
           <g class="frieze__aperture">
             <circle cx="274" cy="40" r="31" class="frieze__ring frieze__ring--outer"/>
@@ -345,16 +357,29 @@ export function skylineSVG() {
           <g class="frieze__observatory">
             <path d="M133 47 L133 43 Q138 39 143 43 L143 47 Z"/>
             <rect x="129" y="46.5" width="18" height="2.5"/>
+            <circle cx="138" cy="40.5" r="1.4" class="frieze__beacon"/>
           </g>
           <path class="frieze__road" d="M174 78 L244 55 L254 55 L230 78 Z"/>
           <path class="frieze__road-dash" d="M204 78 L249 55"/>
+          <circle cx="218" cy="71" r="2.1" class="frieze__car"/>
+          <g class="frieze__cam-pole">
+            <line x1="256" y1="69" x2="256" y2="57" class="frieze__pole-shaft"/>
+            <rect x="252.5" y="55" width="5" height="3.2" rx="0.8" class="frieze__pole-head"/>
+            <circle cx="253" cy="56.6" r="5" class="frieze__flash"/>
+          </g>
           <g class="frieze__palms">
             <path class="frieze__trunk" d="M36 78 Q39 54 35 34"/>
-            <path class="frieze__frond" d="M35 34 Q22 30 16 37 M35 34 Q25 24 19 25 M35 34 Q35 22 41 21 M35 34 Q46 27 52 33 M35 34 Q45 35 48 42"/>
+            <g class="frieze__crown frieze__crown--a">
+              <path class="frieze__frond" d="M35 34 Q22 30 16 37 M35 34 Q25 24 19 25 M35 34 Q35 22 41 21 M35 34 Q46 27 52 33 M35 34 Q45 35 48 42"/>
+            </g>
             <path class="frieze__trunk" d="M62 78 Q60 60 64 43"/>
-            <path class="frieze__frond" d="M64 43 Q54 40 49 45 M64 43 Q57 35 52 36 M64 43 Q66 34 72 34 M64 43 Q74 39 78 44"/>
+            <g class="frieze__crown frieze__crown--b">
+              <path class="frieze__frond" d="M64 43 Q54 40 49 45 M64 43 Q57 35 52 36 M64 43 Q66 34 72 34 M64 43 Q74 39 78 44"/>
+            </g>
             <path class="frieze__trunk" d="M324 78 Q321 56 326 37"/>
-            <path class="frieze__frond" d="M326 37 Q314 34 309 40 M326 37 Q318 28 312 29 M326 37 Q329 26 335 26 M326 37 Q337 31 342 37 M326 37 Q335 39 338 45"/>
+            <g class="frieze__crown frieze__crown--c">
+              <path class="frieze__frond" d="M326 37 Q314 34 309 40 M326 37 Q318 28 312 29 M326 37 Q329 26 335 26 M326 37 Q337 31 342 37 M326 37 Q335 39 338 45"/>
+            </g>
           </g>
           <line x1="0" y1="77.5" x2="364" y2="77.5" class="frieze__baseline"/>
         </g>
@@ -365,7 +390,6 @@ export function skylineSVG() {
 
 /**
  * Proportional status composition bar rendered as pure inline SVG (CSP-safe, zero inline styles).
- * `groups` is the output of `tally(cameras)`.
  */
 export function meterSVG(groups, total) {
   if (!total || !groups.length) return '';
@@ -384,8 +408,7 @@ export function meterSVG(groups, total) {
 }
 
 /**
- * Visual speed enforcement caliper gauge for the camera detail view.
- * Illustrates the posted limit, the 11 mph grace buffer, and the fine escalation tiers.
+ * Animated speed enforcement caliper gauge for the camera detail view.
  */
 export function speedGaugeSVG(limit, limitOther, statusKey) {
   if (limit == null) return '';
@@ -406,12 +429,15 @@ export function speedGaugeSVG(limit, limitOther, statusKey) {
         <span class="gauge__trigger">Tickets at ${labelTrigger} mph</span>
       </div>
       <svg class="gauge__svg" viewBox="0 0 340 42">
-        <rect x="0" y="12" width="${xLimit.toFixed(1)}" height="8" rx="4" class="gauge__safe"/>
-        <rect x="${xLimit.toFixed(1)}" y="12" width="${Math.max(2, xWarn - xLimit).toFixed(1)}" height="8" class="gauge__buffer"/>
-        <rect x="${xWarn.toFixed(1)}" y="12" width="${Math.max(2, xTier2 - xWarn).toFixed(1)}" height="8" class="gauge__t1"/>
-        <rect x="${xTier2.toFixed(1)}" y="12" width="${Math.max(2, xTier3 - xTier2).toFixed(1)}" height="8" class="gauge__t2"/>
-        <rect x="${xTier3.toFixed(1)}" y="12" width="${Math.max(2, 340 - xTier3).toFixed(1)}" height="8" rx="4" class="gauge__t3"/>
+        <g class="gauge__bars">
+          <rect x="0" y="12" width="${xLimit.toFixed(1)}" height="8" rx="4" class="gauge__safe"/>
+          <rect x="${xLimit.toFixed(1)}" y="12" width="${Math.max(2, xWarn - xLimit).toFixed(1)}" height="8" class="gauge__buffer"/>
+          <rect x="${xWarn.toFixed(1)}" y="12" width="${Math.max(2, xTier2 - xWarn).toFixed(1)}" height="8" class="gauge__t1"/>
+          <rect x="${xTier2.toFixed(1)}" y="12" width="${Math.max(2, xTier3 - xTier2).toFixed(1)}" height="8" class="gauge__t2"/>
+          <rect x="${xTier3.toFixed(1)}" y="12" width="${Math.max(2, 340 - xTier3).toFixed(1)}" height="8" rx="4" class="gauge__t3"/>
+        </g>
         <line x1="${xLimit.toFixed(1)}" y1="6" x2="${xLimit.toFixed(1)}" y2="24" class="gauge__pin"/>
+        <circle cx="${xWarn.toFixed(1)}" cy="16" r="8" class="gauge__pulse"/>
         <circle cx="${xWarn.toFixed(1)}" cy="16" r="4.5" class="gauge__dot"/>
         <text x="${Math.max(18, xLimit).toFixed(1)}" y="38" text-anchor="middle" class="gauge__lbl">${labelLimit} limit</text>
         <text x="${Math.min(268, Math.max(xLimit + 48, xWarn)).toFixed(1)}" y="38" text-anchor="middle" class="gauge__lbl gauge__lbl--hot">+11 · $50</text>
@@ -422,6 +448,23 @@ export function speedGaugeSVG(limit, limitOther, statusKey) {
 
 /* ---------- Live procedural cartographic canvas ---------- */
 
+// Fixed coordinates in Santa Monica Bay & San Pedro Bay for subtle ocean texture glyphs.
+const PACIFIC_WAVES = [
+  [-118.62, 33.97], [-118.54, 33.91], [-118.67, 33.89], [-118.49, 33.83],
+  [-118.58, 33.79], [-118.45, 33.72], [-118.35, 33.68], [-118.74, 33.99],
+  [-118.51, 33.98], [-118.61, 33.84], [-118.41, 33.66], [-118.23, 33.69],
+];
+
+// Deterministic warm golden-hour floating motes (normalized viewport fractions).
+const SUNSET_MOTES = Array.from({ length: 14 }, (_, i) => ({
+  x: ((i * 0.293 + 0.14) % 0.88) + 0.06,
+  y: ((i * 0.417 + 0.09) % 0.84) + 0.08,
+  r: 1.3 + (i % 3) * 0.75,
+  vx: 0.004 + (i % 4) * 0.0018,
+  vy: -0.002 - (i % 3) * 0.0012,
+  phase: i * 1.13,
+}));
+
 function statusRGB(key, c) {
   if (key === 'fine') return c.fine;
   if (key === 'warn') return c.warn;
@@ -431,12 +474,9 @@ function statusRGB(key, c) {
 
 /**
  * Mounts a synchronized 2D art canvas over MapLibre's WebGL canvas (underneath markers and UI).
- * Draws:
- *  - subtle cartographic registration crop-marks on desktop
- *  - serene breathing camera-shutter radar ripples on active cameras
- *  - Leica-style optical viewfinder reticle on hovered or selected camera
- *  - surveyor compass rose ticks + radial sightlines around searched addresses
- *  - long-exposure traffic light comets flowing along active drive routes
+ * Supports ambient LA atmosphere, camera shutter bursts, edition iris wipes, compass rose,
+ * sightline arcs with midpoint distance pills, Leica viewfinder lock-in, ambient drive comets,
+ * and interactive guided drive cruise previews.
  */
 export function createArtLayer(map, getContext) {
   const container = map.getContainer();
@@ -455,11 +495,26 @@ export function createArtLayer(map, getContext) {
   let dpr = 1;
   let raf = 0;
   let running = false;
+
+  // Route screen-space cache
   let cachedRouteKey = '';
   let cachedRoutePts = [];
   let cachedRouteLen = 0;
   let cachedHitPts = [];
-  let dirty = true;
+  let routeRevealStart = 0;
+  let lastRouteIdentity = '';
+
+  // Reticle focus-snap transition tracking
+  let lastReticleKey = '';
+  let reticleLockStart = 0;
+
+  // One-shot cinematic particle/burst queues
+  const shutters = []; // { lon, lat, statusKey, start }
+  const originPings = []; // { lon, lat, start }
+  let editionWave = null; // { x, y, start, rgb }
+
+  // Interactive guided drive cruiser simulation
+  let preview = null; // { start, duration, lastHitIdx, onProgress, onDone }
 
   function resize() {
     const r = container.getBoundingClientRect();
@@ -468,20 +523,79 @@ export function createArtLayer(map, getContext) {
     dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
-    dirty = true;
   }
 
   function invalidateRoute() {
     cachedRouteKey = '';
-    dirty = true;
+  }
+
+  function triggerShutter(lon, lat, statusKey = 'warn') {
+    if (reduceMotion.matches) return;
+    shutters.push({ lon, lat, statusKey, start: performance.now() });
+    if (shutters.length > 8) shutters.shift();
+    kick();
+  }
+
+  function triggerOriginPing(lon, lat) {
+    if (reduceMotion.matches) return;
+    originPings.push({ lon, lat, start: performance.now() });
+    if (originPings.length > 3) originPings.shift();
+    kick();
+  }
+
+  function triggerEditionWave(x, y, editionId) {
+    if (reduceMotion.matches) return;
+    const ed = EDITIONS[editionId] ?? EDITIONS.atlas;
+    editionWave = {
+      x: Number.isFinite(x) ? x : width - 90,
+      y: Number.isFinite(y) ? y : 32,
+      start: performance.now(),
+      rgb: ed.canvas.accent,
+      guide: ed.canvas.guide,
+    };
+    kick();
+  }
+
+  function stopDrivePreview({ notify = false } = {}) {
+    if (!preview) return;
+    const done = preview.onDone;
+    preview = null;
+    if (notify && done) done();
+    kick();
+  }
+
+  function startDrivePreview({ onProgress = null, onDone = null } = {}) {
+    stopDrivePreview({ notify: false });
+    if (reduceMotion.matches) {
+      if (onDone) onDone();
+      return;
+    }
+    preview = {
+      start: performance.now(),
+      duration: 6400,
+      firedHits: new Set(),
+      activeOid: null,
+      onProgress,
+      onDone,
+    };
+    kick();
+  }
+
+  function isPreviewing() {
+    return Boolean(preview);
   }
 
   function buildProjectedRoute(route, camerasByOid) {
     const c = map.getCenter();
-    const key = `${route.coords.length}:${route.miles}:${c.lng.toFixed(5)}:${c.lat.toFixed(5)}:${map.getZoom().toFixed(3)}:${width}x${height}`;
+    const id = `${route.kind}:${route.miles}:${route.coords.length}`;
+    if (id !== lastRouteIdentity) {
+      lastRouteIdentity = id;
+      routeRevealStart = performance.now();
+    }
+    const key = `${id}:${c.lng.toFixed(5)}:${c.lat.toFixed(5)}:${map.getZoom().toFixed(3)}:${width}x${height}`;
     if (key === cachedRouteKey) return;
     cachedRouteKey = key;
-    const step = Math.max(1, Math.floor(route.coords.length / 180));
+    const step = Math.max(1, Math.floor(route.coords.length / 200));
     const pts = [];
     let total = 0;
     for (let i = 0; i < route.coords.length; i += step) {
@@ -501,14 +615,26 @@ export function createArtLayer(map, getContext) {
       const cam = camerasByOid.get(h.oid);
       if (!cam) return null;
       const p = map.project([cam.lon, cam.lat]);
-      return { x: p.x, y: p.y, key: statusOf(cam.status).key };
+      // Find closest route screen-distance along polyline for synchronized cruiser triggers
+      let bestDist = 0;
+      let bestGap = Infinity;
+      for (const rp of pts) {
+        const g = Math.hypot(rp.x - p.x, rp.y - p.y);
+        if (g < bestGap) { bestGap = g; bestDist = rp.d; }
+      }
+      return { oid: cam.oid, lon: cam.lon, lat: cam.lat, x: p.x, y: p.y, d: bestDist, key: statusOf(cam.status).key };
     }).filter(Boolean);
   }
 
   function pointAtDistance(pts, dist) {
     if (!pts.length) return null;
-    if (dist <= 0) return pts[0];
-    if (dist >= pts.at(-1).d) return pts.at(-1);
+    if (dist <= 0) return { x: pts[0].x, y: pts[0].y, angle: pts.length > 1 ? Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x) : 0 };
+    if (dist >= pts.at(-1).d) {
+      const n = pts.length;
+      const a = pts[Math.max(0, n - 2)];
+      const b = pts[n - 1];
+      return { x: b.x, y: b.y, angle: Math.atan2(b.y - a.y, b.x - a.x) };
+    }
     let lo = 0;
     let hi = pts.length - 1;
     while (lo + 1 < hi) {
@@ -520,10 +646,85 @@ export function createArtLayer(map, getContext) {
     const b = pts[hi];
     const seg = b.d - a.d || 1;
     const t = (dist - a.d) / seg;
-    return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+    return {
+      x: a.x + (b.x - a.x) * t,
+      y: a.y + (b.y - a.y) * t,
+      angle: Math.atan2(b.y - a.y, b.x - a.x),
+    };
   }
 
-  function drawCropMarks(c, padLeft) {
+  function drawAtmosphere(editionId, c, time) {
+    ctx.save();
+    const zoom = map.getZoom();
+
+    // Subtle ocean craft over Santa Monica Bay & San Pedro Bay
+    if (zoom <= 12.6) {
+      for (let i = 0; i < PACIFIC_WAVES.length; i++) {
+        const [lon, lat] = PACIFIC_WAVES[i];
+        const p = map.project([lon, lat]);
+        if (p.x < -30 || p.x > width + 30 || p.y < -20 || p.y > height + 20) continue;
+        if (editionId === 'noir') {
+          // Twinkling Pacific starlight reflections over dark ocean
+          const twinkle = reduceMotion.matches ? 0.45 : 0.2 + 0.55 * ((Math.sin(time * 1.9 + i * 2.1) + 1) / 2);
+          ctx.fillStyle = `rgba(${c.waterInk}, ${(twinkle * 0.65).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 1.15 + (i % 2) * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Hand-engraved lithograph wave-crest glyphs drifting softly in the bay
+          const drift = reduceMotion.matches ? 0 : Math.sin(time * 1.15 + i * 1.4) * 7;
+          const x = p.x + drift;
+          const y = p.y;
+          ctx.strokeStyle = `rgba(${c.waterInk}, ${editionId === 'sunset' ? 0.38 : 0.42})`;
+          ctx.lineWidth = 1.4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x - 14, y);
+          ctx.quadraticCurveTo(x - 7, y - 3.8, x, y);
+          ctx.quadraticCurveTo(x + 7, y + 3.8, x + 14, y);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x - 8, y + 5.5);
+          ctx.quadraticCurveTo(x - 2, y + 2.8, x + 4, y + 5.5);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Golden-hour western horizon light wash & softly drifting sunlit motes
+    if (editionId === 'sunset') {
+      const wash = ctx.createRadialGradient(width * 0.18, height * 0.72, 20, width * 0.25, height * 0.68, Math.max(width, height) * 0.75);
+      wash.addColorStop(0, 'rgba(255, 184, 108, 0.14)');
+      wash.addColorStop(0.55, 'rgba(236, 135, 91, 0.05)');
+      wash.addColorStop(1, 'rgba(236, 135, 91, 0)');
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 0, width, height);
+
+      if (!reduceMotion.matches) {
+        for (const m of SUNSET_MOTES) {
+          const mx = ((m.x + time * m.vx) % 1) * width;
+          const my = (((m.y + time * m.vy) % 1) + 1) % 1 * height;
+          const a = 0.1 + 0.1 * Math.sin(time * 1.3 + m.phase);
+          ctx.fillStyle = `rgba(255, 218, 152, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(mx, my, m.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // Subtle cinema vignette in Nocturne edition
+    if (editionId === 'noir') {
+      const vig = ctx.createRadialGradient(width * 0.56, height * 0.5, Math.min(width, height) * 0.28, width * 0.56, height * 0.5, Math.max(width, height) * 0.78);
+      vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      vig.addColorStop(1, 'rgba(3, 5, 10, 0.34)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, width, height);
+    }
+    ctx.restore();
+  }
+
+  function drawCropMarksAndCompass(c, padLeft, time) {
     if (width < 720 || height < 480) return;
     const m = 12;
     const left = Math.min(width - 140, Math.max(m, padLeft - 24));
@@ -531,18 +732,67 @@ export function createArtLayer(map, getContext) {
     const top = m;
     const bottom = height - m;
     const arm = 10;
+
+    ctx.save();
     ctx.strokeStyle = `rgba(${c.ink}, 0.22)`;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    // Top-left of open map frame & bottom-left
     ctx.moveTo(left, top + arm); ctx.lineTo(left, top); ctx.lineTo(left + arm, top);
     ctx.moveTo(left, bottom - arm); ctx.lineTo(left, bottom); ctx.lineTo(left + arm, bottom);
-    // Right edge subtle registration ticks
     const midY = Math.round(height / 2);
     ctx.moveTo(right - 7, midY); ctx.lineTo(right, midY);
     ctx.moveTo(right - 4, midY - 40); ctx.lineTo(right, midY - 40);
     ctx.moveTo(right - 4, midY + 40); ctx.lineTo(right, midY + 40);
     ctx.stroke();
+
+    // Engraved collector's compass medallion in the quiet open bottom-left corner
+    if (width >= 960 && left < width - 260) {
+      const cx = left + 30;
+      const cy = bottom - 32;
+      const wobble = reduceMotion.matches ? 0 : Math.sin(time * 1.4) * 0.08;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 17, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${c.paper}, 0.72)`;
+      ctx.fill();
+      ctx.strokeStyle = `rgba(${c.ink}, 0.42)`;
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 13.5, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(${c.ink}, 0.2)`;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(wobble);
+      // North pointer diamond
+      ctx.fillStyle = `rgba(${c.guide}, 0.88)`;
+      ctx.beginPath();
+      ctx.moveTo(0, -12.5);
+      ctx.lineTo(3.8, 0);
+      ctx.lineTo(0, -2.6);
+      ctx.lineTo(-3.8, 0);
+      ctx.closePath();
+      ctx.fill();
+      // South pointer outline
+      ctx.strokeStyle = `rgba(${c.ink}, 0.52)`;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(0, 11.5);
+      ctx.lineTo(3.2, 0);
+      ctx.lineTo(-3.2, 0);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.font = '800 9px "Overpass", sans-serif';
+      ctx.fillStyle = `rgba(${c.ink}, 0.66)`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('N', cx, cy - 23);
+    }
+    ctx.restore();
   }
 
   function drawCompassRing(origin, radiusMi, c, time) {
@@ -555,7 +805,6 @@ export function createArtLayer(map, getContext) {
     if (rx < 28 || rx > width * 2.5) return;
 
     ctx.save();
-    // Fine architectural compass ticks around the search perimeter
     const steps = 72;
     for (let i = 0; i < steps; i++) {
       const a = (i / steps) * Math.PI * 2;
@@ -572,17 +821,16 @@ export function createArtLayer(map, getContext) {
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
-      ctx.strokeStyle = `rgba(${c.guide}, ${isCardinal ? 0.62 : isMajor ? 0.34 : 0.18})`;
+      ctx.strokeStyle = `rgba(${c.guide}, ${isCardinal ? 0.64 : isMajor ? 0.36 : 0.19})`;
       ctx.lineWidth = isCardinal ? 1.5 : 1;
       ctx.stroke();
     }
 
-    // Subtle engraved N / E / S / W cardinal letters
     if (rx > 54) {
       ctx.font = '700 10px "Overpass", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = `rgba(${c.guide}, 0.72)`;
+      ctx.fillStyle = `rgba(${c.guide}, 0.74)`;
       const cardinals = [
         ['N', center.x, center.y - ry - 17],
         ['E', center.x + rx + 16, center.y],
@@ -598,8 +846,8 @@ export function createArtLayer(map, getContext) {
 
     // Gentle expanding radar sweep ring from the address pin
     if (!reduceMotion.matches) {
-      const phase = (time * 0.22) % 1;
-      const sweepR = 14 + phase * Math.min(rx * 0.45, 72);
+      const phase = (time * 0.24) % 1;
+      const sweepR = 14 + phase * Math.min(rx * 0.48, 76);
       ctx.beginPath();
       ctx.arc(center.x, center.y, sweepR, 0, Math.PI * 2);
       ctx.strokeStyle = `rgba(${c.guide}, ${(1 - phase) * 0.28})`;
@@ -634,11 +882,10 @@ export function createArtLayer(map, getContext) {
       ctx.quadraticCurveTo(cx, cy, p.x, p.y);
       if (isFocus) {
         ctx.setLineDash([5, 4]);
-        ctx.lineDashOffset = reduceMotion.matches ? 0 : -time * 24;
-        ctx.strokeStyle = `rgba(${rgb}, 0.82)`;
-        ctx.lineWidth = 2;
+        ctx.lineDashOffset = reduceMotion.matches ? 0 : -time * 28;
+        ctx.strokeStyle = `rgba(${rgb}, 0.85)`;
+        ctx.lineWidth = 2.1;
         ctx.stroke();
-        // Editorial distance pill at the midpoint of the active sightline arc
         if (Number.isFinite(cam.dist) && distPx > 68) {
           const midX = 0.25 * o.x + 0.5 * cx + 0.25 * p.x;
           const midY = 0.25 * o.y + 0.5 * cy + 0.25 * p.y;
@@ -676,50 +923,79 @@ export function createArtLayer(map, getContext) {
     ctx.restore();
   }
 
-  function drawReticle(cam, c, time, strong) {
+  function drawReticle(cam, c, now, time, strong) {
     const p = map.project([cam.lon, cam.lat]);
-    if (p.x < -50 || p.x > width + 50 || p.y < -50 || p.y > height + 50) return;
+    if (p.x < -60 || p.x > width + 60 || p.y < -60 || p.y > height + 60) return;
+    const key = `${cam.oid}:${strong ? 's' : 'h'}`;
+    if (key !== lastReticleKey) {
+      lastReticleKey = key;
+      reticleLockStart = now;
+    }
+    const lockT = reduceMotion.matches ? 1 : Math.max(0, Math.min(1, (now - reticleLockStart) / 280));
+    const snap = 1 - (1 - lockT) ** 3; // ease-out cubic snap-in
+
     const stKey = statusOf(cam.status).key;
     const rgb = statusRGB(stKey, c);
-    const pulse = reduceMotion.matches ? 0.5 : (Math.sin(time * 3.4) + 1) / 2;
-    const baseR = strong ? 31 : 25;
-    const r = baseR + pulse * 3;
+    const pulse = reduceMotion.matches ? 0.5 : (Math.sin(time * 3.6) + 1) / 2;
+    const baseR = strong ? 32 : 25;
+    const r = baseR + pulse * 2.8 + (1 - snap) * 14;
 
     ctx.save();
-    // Soft luminous radial spotlight behind the camera sign
-    const grad = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, r + 16);
-    grad.addColorStop(0, `rgba(${rgb}, ${strong ? 0.28 : 0.2})`);
+    const grad = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, r + 18);
+    grad.addColorStop(0, `rgba(${rgb}, ${strong ? 0.3 : 0.2})`);
     grad.addColorStop(1, `rgba(${rgb}, 0)`);
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.arc(p.x, p.y, r + 16, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, r + 18, 0, Math.PI * 2);
     ctx.fill();
 
-    // Dashed rangefinder ring
+    // Visibly rotating dashed rangefinder ring
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(reduceMotion.matches ? 0 : time * 0.95);
     ctx.beginPath();
-    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-    ctx.setLineDash([3, 4]);
-    ctx.strokeStyle = `rgba(${rgb}, ${strong ? 0.7 : 0.55})`;
-    ctx.lineWidth = 1.4;
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.setLineDash([4, 4.5]);
+    ctx.strokeStyle = `rgba(${rgb}, ${(strong ? 0.82 : 0.62) * snap})`;
+    ctx.lineWidth = 1.65;
     ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.restore();
 
-    // Four Leica-style optical viewfinder corner brackets
+    // Four Leica-style optical viewfinder corner brackets snapping into lock
     const b = r + 5;
-    const arm = 7;
-    ctx.strokeStyle = `rgba(${c.ink}, ${strong ? 0.78 : 0.55})`;
-    ctx.lineWidth = 1.8;
+    const arm = 7.5;
+    ctx.strokeStyle = `rgba(${c.ink}, ${(strong ? 0.82 : 0.58) * snap})`;
+    ctx.lineWidth = 1.9;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    // Top-left
     ctx.moveTo(p.x - b, p.y - b + arm); ctx.lineTo(p.x - b, p.y - b); ctx.lineTo(p.x - b + arm, p.y - b);
-    // Top-right
     ctx.moveTo(p.x + b - arm, p.y - b); ctx.lineTo(p.x + b, p.y - b); ctx.lineTo(p.x + b, p.y - b + arm);
-    // Bottom-right
     ctx.moveTo(p.x + b, p.y + b - arm); ctx.lineTo(p.x + b, p.y + b); ctx.lineTo(p.x + b - arm, p.y + b);
-    // Bottom-left
     ctx.moveTo(p.x - b + arm, p.y + b); ctx.lineTo(p.x - b, p.y + b); ctx.lineTo(p.x - b, p.y + b - arm);
     ctx.stroke();
+
+    // Optical telemetry micro-stamp under locked camera
+    if (strong && cam.limit != null && snap > 0.65 && p.y + b + 20 < height - 10) {
+      const label = `${cam.limit} MPH · LOCKED`;
+      ctx.font = '800 9.5px "Overpass", sans-serif';
+      const tw = ctx.measureText(label).width;
+      const pw = tw + 12;
+      const ph = 17;
+      const lx = p.x - pw / 2;
+      const ly = p.y + b + 6;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(lx, ly, pw, ph, 4);
+      else ctx.rect(lx, ly, pw, ph);
+      ctx.fillStyle = `rgba(${c.paper}, 0.9)`;
+      ctx.fill();
+      ctx.strokeStyle = `rgba(${rgb}, 0.55)`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = `rgba(${c.ink}, 0.9)`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, p.x, ly + ph / 2 + 0.5);
+    }
     ctx.restore();
   }
 
@@ -735,11 +1011,11 @@ export function createArtLayer(map, getContext) {
       if (p.x < -36 || p.x > width + 36 || p.y < -36 || p.y > height + 36) continue;
       const rgb = statusRGB(stKey, c);
 
-      // Soft nocturnal/sunset atmospheric beacon glow
       if (c.glowBoost > 0) {
-        const glowR = maxR * (0.9 + c.glowBoost * 0.45);
+        const breathe = reduceMotion.matches ? 1 : 0.88 + 0.16 * Math.sin(time * 2.1 + (Number(cam.oid) || 1));
+        const glowR = maxR * (0.9 + c.glowBoost * 0.48) * breathe;
         const grad = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, glowR);
-        grad.addColorStop(0, `rgba(${rgb}, ${0.26 * c.glowBoost})`);
+        grad.addColorStop(0, `rgba(${rgb}, ${0.28 * c.glowBoost})`);
         grad.addColorStop(1, `rgba(${rgb}, 0)`);
         ctx.fillStyle = grad;
         ctx.beginPath();
@@ -747,10 +1023,9 @@ export function createArtLayer(map, getContext) {
         ctx.fill();
       }
 
-      // Serene staggered shutter/radar ripple
       const phase = reduceMotion.matches ? 0.35 : ((time * 0.24 + (Number(cam.oid) || 1) * 0.173) % 1);
       const r = 6 + phase * maxR;
-      const alpha = (1 - phase) * (1 - phase) * (c.glowBoost > 0.5 ? 0.5 : 0.36);
+      const alpha = (1 - phase) * (1 - phase) * (c.glowBoost > 0.5 ? 0.52 : 0.36);
       ctx.beginPath();
       ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
       ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
@@ -760,53 +1035,291 @@ export function createArtLayer(map, getContext) {
     ctx.restore();
   }
 
-  function drawDriveComets(route, camerasByOid, c, time) {
+  function drawShuttersAndPings(c, now) {
+    // Dual photographic speed-camera strobe flashes
+    for (let i = shutters.length - 1; i >= 0; i--) {
+      const s = shutters[i];
+      const age = Math.max(0, now - s.start);
+      if (age > 1050) { shutters.splice(i, 1); continue; }
+      const p = map.project([s.lon, s.lat]);
+      const rgb = statusRGB(s.statusKey, c);
+      ctx.save();
+      for (const delay of [0, 150]) {
+        const local = age - delay;
+        if (local < 0 || local > 780) continue;
+        const t = Math.max(0, Math.min(1, local / 780));
+        const ease = 1 - (1 - t) ** 3;
+        const r = Math.max(1, 10 + ease * 72);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(${delay === 0 ? c.cometCore : rgb}, ${((1 - t) * 0.92).toFixed(3)})`;
+        ctx.lineWidth = 3.2 * (1 - t * 0.55);
+        ctx.stroke();
+      }
+      // Dramatic 8-point optical lens-flare star during the initial 380ms
+      if (age < 380) {
+        const ft = Math.max(0, 1 - age / 380);
+        const ray = 18 + (1 - ft) * 38;
+        const diag = ray * 0.58;
+        ctx.strokeStyle = `rgba(${c.cometCore}, ${(ft * 0.95).toFixed(3)})`;
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p.x - ray, p.y); ctx.lineTo(p.x + ray, p.y);
+        ctx.moveTo(p.x, p.y - ray); ctx.lineTo(p.x, p.y + ray);
+        ctx.moveTo(p.x - diag, p.y - diag); ctx.lineTo(p.x + diag, p.y + diag);
+        ctx.moveTo(p.x + diag, p.y - diag); ctx.lineTo(p.x - diag, p.y + diag);
+        ctx.stroke();
+        const flashGrad = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, 40);
+        flashGrad.addColorStop(0, `rgba(${c.cometCore}, ${(ft * 0.85).toFixed(3)})`);
+        flashGrad.addColorStop(0.5, `rgba(${rgb}, ${(ft * 0.35).toFixed(3)})`);
+        flashGrad.addColorStop(1, `rgba(${rgb}, 0)`);
+        ctx.fillStyle = flashGrad;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 40, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Triple surveyor sonar ping on searched address drop
+    for (let i = originPings.length - 1; i >= 0; i--) {
+      const ping = originPings[i];
+      const age = Math.max(0, now - ping.start);
+      if (age > 1250) { originPings.splice(i, 1); continue; }
+      const p = map.project([ping.lon, ping.lat]);
+      ctx.save();
+      for (let k = 0; k < 3; k++) {
+        const local = age - k * 140;
+        if (local < 0 || local > 820) continue;
+        const t = Math.max(0, Math.min(1, local / 820));
+        const r = Math.max(1, 10 + (1 - (1 - t) ** 3) * 74);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(${c.guide}, ${((1 - t) * 0.56).toFixed(3)})`;
+        ctx.lineWidth = 1.8 * (1 - t * 0.5);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Edition aperture-iris wipe wave radiating from Studio pill
+    if (editionWave) {
+      const age = Math.max(0, now - editionWave.start);
+      if (age > 880) {
+        editionWave = null;
+      } else {
+        const t = Math.max(0, Math.min(1, age / 880));
+        const ease = 1 - (1 - t) ** 3;
+        const maxDist = Math.hypot(width, height) * 1.08;
+        const r = Math.max(1, 20 + ease * maxDist);
+        ctx.save();
+        const veil = ctx.createRadialGradient(editionWave.x, editionWave.y, Math.max(1, r - 120), editionWave.x, editionWave.y, r);
+        veil.addColorStop(0, `rgba(${editionWave.rgb}, 0)`);
+        veil.addColorStop(0.75, `rgba(${editionWave.rgb}, ${((1 - t) * 0.14).toFixed(3)})`);
+        veil.addColorStop(1, `rgba(${editionWave.rgb}, ${((1 - t) * 0.24).toFixed(3)})`);
+        ctx.fillStyle = veil;
+        ctx.beginPath();
+        ctx.arc(editionWave.x, editionWave.y, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(editionWave.x, editionWave.y, r, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(${editionWave.rgb}, ${((1 - t) * 0.78).toFixed(3)})`;
+        ctx.lineWidth = 5 * (1 - t * 0.5);
+        ctx.stroke();
+        if (r > 24) {
+          ctx.beginPath();
+          ctx.arc(editionWave.x, editionWave.y, r - 22, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(${editionWave.guide}, ${((1 - t) * 0.5).toFixed(3)})`;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+  }
+
+  function drawDriveChoreography(route, camerasByOid, c, now, time) {
     if (!route?.coords?.length) return;
     buildProjectedRoute(route, camerasByOid);
     if (cachedRoutePts.length < 2 || cachedRouteLen < 24) return;
     if (reduceMotion.matches) return;
 
-    const cometCount = Math.max(2, Math.min(5, Math.round(cachedRouteLen / 220)));
-    const speedPxPerSec = 95;
-    const tailLen = Math.min(72, cachedRouteLen * 0.18);
-    const steps = 14;
-
     ctx.save();
     ctx.lineCap = 'round';
-    for (let k = 0; k < cometCount; k++) {
-      const headDist = ((time * speedPxPerSec) + (k / cometCount) * cachedRouteLen) % cachedRouteLen;
-      const head = pointAtDistance(cachedRoutePts, headDist);
-      if (!head) continue;
 
-      // Flare amber/crimson if comet is gliding through a camera hit corridor
-      let rgb = c.guide;
-      for (const h of cachedHitPts) {
-        if (Math.hypot(head.x - h.x, head.y - h.y) < 34) {
-          rgb = statusRGB(h.key, c);
-          break;
-        }
+    // Route draw-in leading tracer during first 720ms
+    const revealAge = Math.max(0, now - routeRevealStart);
+    if (revealAge < 720) {
+      const t = Math.max(0, Math.min(1, revealAge / 720));
+      const dist = (1 - (1 - t) ** 3) * cachedRouteLen;
+      const head = pointAtDistance(cachedRoutePts, dist);
+      if (head) {
+        const g = ctx.createRadialGradient(head.x, head.y, 1, head.x, head.y, 24);
+        g.addColorStop(0, `rgba(${c.cometCore}, 0.85)`);
+        g.addColorStop(0.5, `rgba(${c.guide}, 0.4)`);
+        g.addColorStop(1, `rgba(${c.guide}, 0)`);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(head.x, head.y, 24, 0, Math.PI * 2);
+        ctx.fill();
       }
+    }
 
-      for (let s = 0; s < steps; s++) {
-        const d0 = Math.max(0, headDist - ((s + 1) / steps) * tailLen);
-        const d1 = Math.max(0, headDist - (s / steps) * tailLen);
+    // Subtle pulsing milepost diamonds at each camera hit along the route
+    for (const h of cachedHitPts) {
+      const rgb = statusRGB(h.key, c);
+      const pulse = 0.45 + 0.45 * ((Math.sin(time * 3 + h.d * 0.05) + 1) / 2);
+      ctx.save();
+      ctx.translate(h.x, h.y);
+      ctx.rotate(Math.PI / 4);
+      ctx.strokeStyle = `rgba(${rgb}, ${(pulse * 0.65).toFixed(3)})`;
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(-11, -11, 22, 22);
+      ctx.restore();
+    }
+
+    // Interactive guided Preview Drive cruiser OR ambient long-exposure comets
+    if (preview) {
+      const elapsed = Math.max(0, now - preview.start);
+      const t = Math.max(0, Math.min(1, elapsed / preview.duration));
+      const curDist = t * cachedRouteLen;
+
+      // Glowing driven-so-far progress ribbon
+      const tailSpan = Math.min(curDist, 190);
+      const segs = 26;
+      for (let s = 0; s < segs; s++) {
+        const d0 = Math.max(0, curDist - ((s + 1) / segs) * tailSpan);
+        const d1 = Math.max(0, curDist - (s / segs) * tailSpan);
         if (d1 <= d0) continue;
         const a = pointAtDistance(cachedRoutePts, d0);
         const b = pointAtDistance(cachedRoutePts, d1);
-        const fade = 1 - s / steps;
+        const fade = 1 - s / segs;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
-        ctx.strokeStyle = `rgba(${rgb}, ${(fade * fade * 0.72).toFixed(3)})`;
-        ctx.lineWidth = 1.5 + fade * 3.5;
+        ctx.strokeStyle = `rgba(${c.warn}, ${(fade * 0.92).toFixed(3)})`;
+        ctx.lineWidth = 3 + fade * 6;
         ctx.stroke();
       }
 
-      // Bright headlight tip
-      ctx.beginPath();
-      ctx.arc(head.x, head.y, 2.8, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${c.cometCore}, 0.95)`;
-      ctx.fill();
+      // Check if cruiser is passing any camera hit -> trigger flash & highlight row
+      let passingOid = null;
+      for (const h of cachedHitPts) {
+        if (Math.abs(curDist - h.d) < 42) {
+          passingOid = h.oid;
+          if (!preview.firedHits.has(h.oid)) {
+            preview.firedHits.add(h.oid);
+            triggerShutter(h.lon, h.lat, h.key);
+          }
+          break;
+        }
+      }
+      if (passingOid !== preview.activeOid) {
+        preview.activeOid = passingOid;
+        preview.onProgress?.(passingOid);
+      }
+
+      // Draw directional illuminated cruiser chevron with bold twin warm headlight beams
+      const pos = pointAtDistance(cachedRoutePts, curDist);
+      if (pos) {
+        ctx.save();
+        ctx.translate(pos.x, pos.y);
+        ctx.rotate(pos.angle);
+        // Wide twin headlight beam cone ahead of the cruiser
+        const beam = ctx.createLinearGradient(5, 0, 64, 0);
+        beam.addColorStop(0, `rgba(${c.cometCore}, 0.82)`);
+        beam.addColorStop(0.5, `rgba(${c.warn}, 0.34)`);
+        beam.addColorStop(1, `rgba(${c.warn}, 0)`);
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(7, -4);
+        ctx.lineTo(64, -22);
+        ctx.lineTo(64, 22);
+        ctx.lineTo(7, 4);
+        ctx.closePath();
+        ctx.fill();
+        // Warm glow behind cruiser
+        const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 20);
+        glow.addColorStop(0, `rgba(${c.warn}, 0.62)`);
+        glow.addColorStop(1, `rgba(${c.warn}, 0)`);
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, 20, 0, Math.PI * 2);
+        ctx.fill();
+        // Cruiser badge chevron
+        ctx.fillStyle = `rgba(${c.warn}, 0.98)`;
+        ctx.strokeStyle = `rgba(${c.cometCore}, 0.98)`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(13, 0);
+        ctx.lineTo(-8, -8);
+        ctx.lineTo(-4.5, 0);
+        ctx.lineTo(-8, 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (t >= 1) {
+        const onProgress = preview.onProgress;
+        const onDone = preview.onDone;
+        preview = null;
+        onProgress?.(null);
+        onDone?.();
+      }
+    } else {
+      // Ambient long-exposure traffic light comets cruising along the route
+      const cometCount = Math.max(2, Math.min(5, Math.round(cachedRouteLen / 220)));
+      const speedPxPerSec = 98;
+      const tailLen = Math.min(76, cachedRouteLen * 0.19);
+      const steps = 14;
+
+      for (let k = 0; k < cometCount; k++) {
+        const headDist = ((time * speedPxPerSec) + (k / cometCount) * cachedRouteLen) % cachedRouteLen;
+        const head = pointAtDistance(cachedRoutePts, headDist);
+        if (!head) continue;
+
+        let rgb = c.guide;
+        let inCameraZone = false;
+        for (const h of cachedHitPts) {
+          if (Math.hypot(head.x - h.x, head.y - h.y) < 34) {
+            rgb = statusRGB(h.key, c);
+            inCameraZone = true;
+            break;
+          }
+        }
+
+        for (let s = 0; s < steps; s++) {
+          const d0 = Math.max(0, headDist - ((s + 1) / steps) * tailLen);
+          const d1 = Math.max(0, headDist - (s / steps) * tailLen);
+          if (d1 <= d0) continue;
+          const a = pointAtDistance(cachedRoutePts, d0);
+          const b = pointAtDistance(cachedRoutePts, d1);
+          const fade = 1 - s / steps;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = `rgba(${rgb}, ${(fade * fade * 0.74).toFixed(3)})`;
+          ctx.lineWidth = 1.5 + fade * 3.6;
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.arc(head.x, head.y, inCameraZone ? 3.5 : 2.7, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${c.cometCore}, 0.96)`;
+        ctx.fill();
+
+        if (inCameraZone) {
+          ctx.beginPath();
+          ctx.arc(head.x, head.y, 9, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(${rgb}, 0.55)`;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+      }
     }
     ctx.restore();
   }
@@ -822,7 +1335,8 @@ export function createArtLayer(map, getContext) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
 
-    drawCropMarks(c, info.padLeft);
+    drawAtmosphere(ed.id, c, time);
+    drawCropMarksAndCompass(c, info.padLeft, time);
 
     const hasRoute = info.mode === 'trip' && Boolean(info.pickedRoute);
     if (info.mode === 'near' && info.origin && !info.farAway) {
@@ -833,24 +1347,24 @@ export function createArtLayer(map, getContext) {
     drawActivePulses(info.cameras, hasRoute, info.tripOids, c, time);
 
     if (hasRoute) {
-      drawDriveComets(info.pickedRoute, info.camerasByOid, c, time);
+      drawDriveChoreography(info.pickedRoute, info.camerasByOid, c, now, time);
     }
 
     if (info.hoveredCam && info.hoveredOid !== info.selectedOid) {
-      drawReticle(info.hoveredCam, c, time, false);
+      drawReticle(info.hoveredCam, c, now, time, false);
     }
     if (info.selectedCam) {
-      drawReticle(info.selectedCam, c, time, true);
+      drawReticle(info.selectedCam, c, now, time, true);
     }
 
-    dirty = false;
+    drawShuttersAndPings(c, now);
+
     if (running && !reduceMotion.matches && !document.hidden) {
       raf = requestAnimationFrame(renderFrame);
     }
   }
 
   function kick() {
-    dirty = true;
     if (!raf) raf = requestAnimationFrame(renderFrame);
   }
 
@@ -862,6 +1376,7 @@ export function createArtLayer(map, getContext) {
 
   function stop() {
     running = false;
+    stopDrivePreview({ notify: false });
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
   }
 
@@ -874,5 +1389,9 @@ export function createArtLayer(map, getContext) {
   });
   reduceMotion.addEventListener?.('change', kick);
 
-  return { start, stop, kick, invalidateRoute };
+  return {
+    start, stop, kick, invalidateRoute,
+    triggerShutter, triggerOriginPing, triggerEditionWave,
+    startDrivePreview, stopDrivePreview, isPreviewing,
+  };
 }
