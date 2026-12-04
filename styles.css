@@ -387,7 +387,7 @@ h1:focus { outline: none; }
   height: 24px;
   cursor: pointer;
   border-radius: 6px;
-  transition: transform 0.24s var(--spring), opacity 0.2s var(--ease);
+  transition: transform 0.24s var(--spring);
 }
 .cam__btn:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; box-shadow: 0 0 0 2px var(--paper); }
 
