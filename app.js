@@ -5,6 +5,10 @@ import {
   camerasOnRoute, routeFromValhalla, routeFromOsrm, sameRoute, formatMinutes,
   formatParams, parseParams, bareURL,
 } from './lib.js';
+import {
+  EDITIONS, readStoredEdition, writeStoredEdition, formatDMS, paintMapEdition,
+  skylineSVG, meterSVG, speedGaugeSVG, createArtLayer,
+} from './art.js';
 
 // Vercel's two scripts load after this file and send the page address with each report.
 // Queue the hook that cuts the query string before they start: it can hold a searched address.
@@ -50,6 +54,7 @@ const el = {
   dock: $('#dock'), search: $('#search'), input: $('#q'), clear: $('#clear'), locate: $('#locate'),
   suggest: $('#suggest'), panel: $('#panel'), grip: $('#grip'), body: $('#body'),
   view: $('#view'), foot: $('#foot'), status: $('#status'),
+  studio: $('#studio'), coords: $('#coords'),
   near: $('#near'), trip: $('#trip'), from: $('#from'), to: $('#to'), openTrip: $('#open-trip'),
   closeTrip: $('#close-trip'), clearFrom: $('#clear-from'), clearTo: $('#clear-to'),
   swap: $('#swap'), locateFrom: $('#locate-from'),
@@ -65,6 +70,7 @@ const state = {
   origin: null, // { lat, lon, label, kind, district }
   radius: 2,
   selected: null, // camera oid
+  edition: readStoredEdition(),
   source: { live: false, editedAt: null, savedAt: null },
   sheet: 'peek',
   mapDown: false,
@@ -90,6 +96,48 @@ function announce(text) {
   el.status.textContent = '';
   requestAnimationFrame(() => { el.status.textContent = text; });
 }
+
+/* ---------- Studio Edition & Art Choreography ---------- */
+
+let artLayer = null;
+let hoveredOid = null;
+
+function applyEdition(id, { persist = true, announceChange = true } = {}) {
+  const ed = EDITIONS[id] ?? EDITIONS.atlas;
+  state.edition = ed.id;
+  el.root.dataset.edition = ed.id;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ed.themeColor);
+  document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', ed.colorScheme);
+  for (const btn of el.studio?.querySelectorAll('[data-edition]') ?? []) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.edition === ed.id));
+  }
+  if (persist) writeStoredEdition(ed.id);
+  if (styleReady && map) paintMapEdition(map, ed.id);
+  artLayer?.kick();
+  if (announceChange) announce(`${ed.name}.`);
+}
+
+function setHovered(oid) {
+  if (hoveredOid === oid) return;
+  if (hoveredOid != null) markers.get(hoveredOid)?.node.classList.remove('is-hovered');
+  hoveredOid = oid;
+  if (hoveredOid != null) markers.get(hoveredOid)?.node.classList.add('is-hovered');
+  artLayer?.kick();
+}
+
+function updateCoords() {
+  if (!map || !el.coords) return;
+  const c = map.getCenter();
+  el.coords.textContent = formatDMS(c.lat, c.lng);
+}
+
+let styleReady = false;
+applyEdition(state.edition, { persist: false, announceChange: false });
+
+el.studio?.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-edition]');
+  if (btn) applyEdition(btn.dataset.edition);
+});
 
 /* ---------- Data ---------- */
 
@@ -287,21 +335,24 @@ function initMap(gl, loadedCity) {
     map.on(type, (e) => { if (e.originalEvent) handMoved = true; });
   }
   map.on('move', () => {
+    updateCoords();
     if (layoutQueued) return;
     layoutQueued = true;
     requestAnimationFrame(() => { layoutQueued = false; layoutMarkers(); });
   });
 
   mapReady.then(() => {
+    styleReady = true;
     const layers = map.getStyle().layers;
     const firstRoad = layers.find((l) => l['source-layer'] === 'transportation')?.id;
     const firstLabel = layers.find((l) => l.type === 'symbol')?.id;
-    const statusColor = ['match', ['get', 'status'], 'warn', '#f5b800', 'fine', '#d4281c', 'build', '#69717a', '#15181b'];
+    const statusColor = ['match', ['get', 'status'], 'warn', '#e69d00', 'fine', '#c92a1e', 'build', '#5b6770', '#181614'];
 
-    // City limits: the land inside the city reads a shade lighter than its neighbors.
+    // City limits: the land inside the city reads like a sunlit lithograph inset.
     map.addSource('city', { type: 'geojson', data: city });
-    map.addLayer({ id: 'city-fill', type: 'fill', source: 'city', paint: { 'fill-color': '#ffffff', 'fill-opacity': 0.6, 'fill-antialias': false } }, firstRoad);
-    map.addLayer({ id: 'city-line', type: 'line', source: 'city', paint: { 'line-color': '#15181b', 'line-opacity': 0.16, 'line-width': 1 } }, firstLabel);
+    map.addLayer({ id: 'city-fill', type: 'fill', source: 'city', paint: { 'fill-color': '#fbf6ea', 'fill-opacity': 0.76, 'fill-antialias': false } }, firstRoad);
+    map.addLayer({ id: 'city-halo', type: 'line', source: 'city', paint: { 'line-color': '#005d47', 'line-opacity': 0.06, 'line-width': 3 } }, firstLabel);
+    map.addLayer({ id: 'city-line', type: 'line', source: 'city', paint: { 'line-color': '#1d362d', 'line-opacity': 0.2, 'line-width': 1, 'line-dasharray': [4, 2] } }, firstLabel);
 
     // The stretch of street each camera watches. The outline keeps a thin street visible from far away.
     map.addSource('corridors', { type: 'geojson', data: corridorData() });
@@ -319,8 +370,8 @@ function initMap(gl, loadedCity) {
     }, firstLabel);
 
     map.addSource('radius', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-    map.addLayer({ id: 'radius-fill', type: 'fill', source: 'radius', paint: { 'fill-color': '#00664f', 'fill-opacity': 0.07 } }, firstLabel);
-    map.addLayer({ id: 'radius-line', type: 'line', source: 'radius', paint: { 'line-color': '#00664f', 'line-width': 1.6, 'line-dasharray': [3, 2.5] } }, firstLabel);
+    map.addLayer({ id: 'radius-fill', type: 'fill', source: 'radius', paint: { 'fill-color': '#005d47', 'fill-opacity': 0.06 } }, firstLabel);
+    map.addLayer({ id: 'radius-line', type: 'line', source: 'radius', paint: { 'line-color': '#005d47', 'line-width': 1.6, 'line-dasharray': [3, 2.5] } }, firstLabel);
 
     // A drive. The route lies under the camera stretches. The parts of it that run along
     // a stretch lie over them, in the color of that camera's status.
@@ -328,11 +379,11 @@ function initMap(gl, loadedCity) {
     for (const id of ['trip-alt', 'trip', 'trip-hits']) {
       map.addSource(id, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     }
-    map.addLayer({ id: 'trip-alt-line', type: 'line', source: 'trip-alt', layout: round, paint: { 'line-color': '#7d868e', 'line-width': 5, 'line-opacity': 0.7 } }, 'corridors');
+    map.addLayer({ id: 'trip-alt-line', type: 'line', source: 'trip-alt', layout: round, paint: { 'line-color': '#8c8376', 'line-width': 5, 'line-opacity': 0.7 } }, 'corridors');
     map.addLayer({ id: 'trip-alt-hit', type: 'line', source: 'trip-alt', layout: round, paint: { 'line-width': 16, 'line-opacity': 0 } }, 'corridors');
-    map.addLayer({ id: 'trip-case', type: 'line', source: 'trip', layout: round, paint: { 'line-color': '#ffffff', 'line-width': 9 } }, 'corridors');
-    map.addLayer({ id: 'trip-line', type: 'line', source: 'trip', layout: round, paint: { 'line-color': '#00664f', 'line-width': 5 } }, 'corridors');
-    map.addLayer({ id: 'trip-hits-case', type: 'line', source: 'trip-hits', layout: round, paint: { 'line-color': '#ffffff', 'line-width': 12 } }, firstLabel);
+    map.addLayer({ id: 'trip-case', type: 'line', source: 'trip', layout: round, paint: { 'line-color': '#fbf6ea', 'line-width': 9 } }, 'corridors');
+    map.addLayer({ id: 'trip-line', type: 'line', source: 'trip', layout: round, paint: { 'line-color': '#005d47', 'line-width': 5 } }, 'corridors');
+    map.addLayer({ id: 'trip-hits-case', type: 'line', source: 'trip-hits', layout: round, paint: { 'line-color': '#fbf6ea', 'line-width': 12 } }, firstLabel);
     map.addLayer({ id: 'trip-hits-line', type: 'line', source: 'trip-hits', layout: round, paint: { 'line-color': statusColor, 'line-width': 8 } }, firstLabel);
     // A press on the other route picks it, unless the point also sits on the active route.
     map.on('click', 'trip-alt-hit', (e) => {
@@ -346,15 +397,41 @@ function initMap(gl, loadedCity) {
     });
     map.on('mouseleave', 'trip-alt-hit', () => { map.getCanvas().style.cursor = ''; });
 
+    paintMapEdition(map, state.edition);
     drawRadius();
     drawTrip();
+    updateCoords();
+
+    artLayer = createArtLayer(map, () => {
+      const byOid = new Map(state.cameras.map((c) => [c.oid, c]));
+      const near = state.origin ? ranked().filter((c) => c.dist <= state.radius) : [];
+      const closest = state.origin ? ranked()[0] : null;
+      return {
+        edition: state.edition,
+        mode: state.mode,
+        origin: state.origin,
+        radius: state.radius,
+        farAway: Boolean(closest && closest.dist > FAR_MILES),
+        cameras: state.cameras,
+        camerasByOid: byOid,
+        nearCameras: near,
+        tripOids,
+        pickedRoute: state.mode === 'trip' ? state.trip.routes[state.trip.pick] : null,
+        hoveredOid,
+        hoveredCam: hoveredOid != null ? byOid.get(hoveredOid) : null,
+        selectedOid: state.selected,
+        selectedCam: state.selected != null ? byOid.get(state.selected) : null,
+        padLeft: phone.matches ? 12 : el.dock.getBoundingClientRect().right + 28,
+      };
+    });
+    artLayer.start();
   });
 
   // Safety net if a tile host stalls silently without firing an error event.
   setTimeout(markMapDown, 10000);
 
   if (['localhost', '127.0.0.1'].includes(location.hostname)) {
-    window.__app = { map, state, setOrigin, geocode, countyCandidates, locate };
+    window.__app = { map, state, setOrigin, geocode, countyCandidates, locate, setEdition: applyEdition };
   }
 
   drawOrigin();
@@ -406,6 +483,8 @@ function syncMarkers() {
         e.stopPropagation();
         select(oid, { from: 'map' });
       });
+      btn.addEventListener('pointerenter', () => setHovered(oid));
+      btn.addEventListener('pointerleave', () => { if (hoveredOid === oid) setHovered(null); });
       m = { node, btn, isSign: false, tabIndex: null, marker: new GL.Marker({ element: node }).setLngLat([cam.lon, cam.lat]).addTo(map) };
       markers.set(cam.oid, m);
     }
@@ -417,6 +496,7 @@ function syncMarkers() {
     m.btn.setAttribute('aria-label', `Camera on ${cam.street}, ${cam.from} to ${cam.to}. ${limitWords(cam)}${st.label}.`);
     m.btn.setAttribute('aria-pressed', String(state.selected === cam.oid));
     m.node.classList.toggle('is-near', isNear(cam, lone));
+    m.node.classList.toggle('is-hovered', hoveredOid === cam.oid);
     m.node.classList.toggle('is-selected', state.selected === cam.oid);
   }
   const rank = (cam) => (state.selected === cam.oid ? 0 : isNear(cam, lone) ? 1 : 2);
@@ -553,6 +633,7 @@ async function setOrigin(origin) {
   handMoved = false;
   frameResults();
   syncURL();
+  artLayer?.kick();
   if (origin) {
     focusHeading();
     announce(summary());
@@ -566,6 +647,7 @@ function setRadius(mi) {
   render();
   frameResults();
   syncURL();
+  artLayer?.kick();
   el.view.querySelector('.seg [aria-checked="true"]')?.focus();
   announce(summary());
 }
@@ -577,9 +659,11 @@ function select(oid, { from = 'list' } = {}) {
     state.returnTo = from;
   }
   state.selected = oid;
+  setHovered(null);
   syncMarkers();
   render();
   syncURL();
+  artLayer?.kick();
   const cam = oid == null ? null : state.cameras.find((c) => c.oid === oid);
   if (cam) {
     if (phone.matches && state.sheet !== 'half') setSheet('half');
@@ -617,7 +701,7 @@ function rowHTML(cam, side = null) {
   const st = statusOf(cam.status);
   const dist = side ?? (Number.isFinite(cam.dist) ? `<span class="dist">${formatMiles(cam.dist)}</span>` : '');
   // The chip hides on a narrow panel, so screen readers get the status as text.
-  return `<li><button type="button" class="row" data-oid="${esc(cam.oid)}">
+  return `<li><button type="button" class="row" data-oid="${esc(cam.oid)}" data-status="${st.key}">
     ${signHTML(cam, 'row')}
     <span class="row__main"><strong>${esc(cam.street)}</strong><span>${esc(cam.from)} to ${esc(cam.to)}</span><span class="sr">${esc(limitWords(cam))}${esc(st.label)}.</span></span>
     <span class="row__side">${dist}<span class="chip" data-status="${st.key}" aria-hidden="true">${esc(st.label)}</span></span>
@@ -646,8 +730,10 @@ function overviewLede() {
 function overviewHTML() {
   const total = state.cameras.length;
   const lede = overviewLede();
+  const groups = tally(state.cameras);
   const byStreet = [...state.cameras].sort((a, b) => a.street.localeCompare(b.street) || a.from.localeCompare(b.from));
   return `
+    ${skylineSVG()}
     <h1>Speed cameras in Los Angeles</h1>
     <p class="lede">${lede}${OVERVIEW_HINT}</p>
     <div class="actions">
@@ -658,8 +744,9 @@ function overviewHTML() {
       <button type="button" class="btn btn--quiet" data-locate><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6" class="fill"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Near me</button>
     </div>
     ${mapNotice()}
+    ${meterSVG(groups, total)}
     <ul class="legend">
-      ${tally(state.cameras).map(({ st, n }) => `<li data-status="${st.key}">
+      ${groups.map(({ st, n }) => `<li data-status="${st.key}">
         <span class="legend__dot"></span>
         <span><strong>${esc(st.label)}</strong><small>${esc(st.note)}</small></span>
         <span class="legend__n">${n}</span>
@@ -680,9 +767,10 @@ function resultsHTML() {
   const where = o.kind === 'gps' ? 'of your location' : `of ${esc(o.label)}`;
   const place = o.kind === 'gps' ? 'location' : 'address';
 
+  const nearGroups = near.length ? tally(near) : [];
   let mix = '';
   if (near.length) {
-    mix = tally(near).map(({ st, n }) => `${esc(st.tally(n))}.`).join(' ');
+    mix = nearGroups.map(({ st, n }) => `${esc(st.tally(n))}.`).join(' ');
     mix = mix.charAt(0).toUpperCase() + mix.slice(1);
   } else if (rest.length) {
     mix = `The closest camera is ${formatMiles(rest[0].dist)} away, on ${esc(rest[0].street)}.`;
@@ -701,6 +789,7 @@ function resultsHTML() {
       <span class="count__what">${near.length === 1 ? 'camera' : 'cameras'} within ${span} <small>${where}</small></span>
     </h1>
     <p class="mix">${mix}</p>
+    ${near.length ? meterSVG(nearGroups, near.length) : ''}
     ${o.kind === 'address' ? `<div class="actions actions--tight">${shareHTML('Share these results')}</div>` : ''}
     ${notice}${mapNotice()}
     <div class="seg" role="radiogroup" aria-label="Distance from the ${place}">
@@ -756,6 +845,7 @@ function detailHTML(cam) {
       </div>
     </div>
     ${mapNotice()}
+    ${speedGaugeSVG(limit, other, st.key)}
     <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <div class="actions">
       <a class="btn" href="https://www.google.com/maps/search/?api=1&query=${lat},${lon}" target="_blank" rel="noopener" aria-label="Open in Google Maps">Google Maps</a>
@@ -795,12 +885,24 @@ function renderFoot() {
     <p class="source">${source} Addresses: Los Angeles County and OpenStreetMap. Routes: Valhalla and OSRM, on OpenStreetMap data. This is not a city website.</p>`;
 }
 
+let lastViewKey = '';
+
 function render() {
   const cam = state.selected != null && state.cameras.find((c) => c.oid === state.selected);
+  const viewKey = cam ? `cam:${cam.oid}`
+    : state.mode === 'trip' ? `trip:${state.trip.phase}:${state.trip.pick}`
+      : state.origin ? `near:${state.origin.label}:${state.radius}` : 'overview';
+  setHovered(null);
   el.view.removeAttribute('aria-busy');
   el.view.innerHTML = cam ? detailHTML(cam)
     : state.mode === 'trip' ? tripHTML()
       : state.origin ? resultsHTML() : overviewHTML();
+  if (!reduceMotion && viewKey !== lastViewKey) {
+    el.view.classList.remove('view-enter');
+    void el.view.offsetWidth;
+    el.view.classList.add('view-enter');
+  }
+  lastViewKey = viewKey;
   el.body.scrollTop = 0;
 }
 
@@ -870,6 +972,29 @@ el.view.addEventListener('keydown', (e) => {
   setRadius(RADII[(i + step + RADII.length) % RADII.length]);
 });
 
+el.view.addEventListener('pointerover', (e) => {
+  const row = e.target.closest('[data-oid]');
+  if (row) {
+    const cam = state.cameras.find((c) => String(c.oid) === row.dataset.oid);
+    if (cam) setHovered(cam.oid);
+  }
+});
+el.view.addEventListener('pointerout', (e) => {
+  const row = e.target.closest('[data-oid]');
+  if (row && !row.contains(e.relatedTarget)) setHovered(null);
+});
+el.view.addEventListener('focusin', (e) => {
+  const row = e.target.closest?.('[data-oid]');
+  if (row) {
+    const cam = state.cameras.find((c) => String(c.oid) === row.dataset.oid);
+    if (cam) setHovered(cam.oid);
+  }
+});
+el.view.addEventListener('focusout', (e) => {
+  const row = e.target.closest?.('[data-oid]');
+  if (row && !row.contains(e.relatedTarget)) setHovered(null);
+});
+
 // "toggle" does not bubble. Capture it to remember open lists across renders.
 el.view.addEventListener('toggle', (e) => {
   if (e.target.classList?.contains('all')) state.allOpen = e.target.open;
@@ -888,6 +1013,7 @@ function snapHeights() {
 function setSheet(name) {
   state.sheet = name;
   el.root.style.setProperty('--sheet-h', `${snapHeights()[name]}px`);
+  el.root.style.setProperty('--search-b', `${Math.round(el.search.getBoundingClientRect().bottom)}px`);
   el.grip.setAttribute('aria-label', `Panel size: ${SHEET_WORDS[name]}. Press to change the size.`);
 }
 
@@ -1381,6 +1507,8 @@ function drawTrip() {
   map.getSource('trip-hits').setData(all((picked?.hits ?? [])
     .filter((h) => h.line.length > 1 && byOid.has(h.oid))
     .map((h) => line(h.line, { status: statusOf(byOid.get(h.oid).status).key }))));
+  artLayer?.invalidateRoute();
+  artLayer?.kick();
   map.triggerRepaint();
 }
 
@@ -1435,9 +1563,10 @@ function tripHTML() {
   const crossed = route.crossed.filter((h) => byOid.has(h.oid));
   const n = hits.length;
 
+  const hitGroups = n ? tally(hits.map((h) => byOid.get(h.oid))) : [];
   let mix;
   if (n) {
-    mix = tally(hits.map((h) => byOid.get(h.oid))).map(({ st, n: k }) => `${esc(st.tally(k))}.`).join(' ');
+    mix = hitGroups.map(({ st, n: k }) => `${esc(st.tally(k))}.`).join(' ');
     mix = mix.charAt(0).toUpperCase() + mix.slice(1);
   } else {
     mix = 'This route does not follow any street with a camera.';
@@ -1469,6 +1598,7 @@ function tripHTML() {
       <span class="count__what">${n === 1 ? 'camera' : 'cameras'} on this route <small>${ends.charAt(0).toUpperCase()}${ends.slice(1)}</small></span>
     </h1>
     <p class="mix">${mix}</p>
+    ${n ? meterSVG(hitGroups, n) : ''}
     ${t.from?.kind === 'address' && t.to?.kind === 'address' ? `<div class="actions actions--tight">${shareHTML('Share this drive')}</div>` : ''}
     ${notice}${mapNotice()}
     ${chooser}

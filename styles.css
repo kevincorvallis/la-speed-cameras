@@ -1,7 +1,7 @@
-/* Palette and type come from road signs:
-   regulatory white and black, guide green, warning yellow, stop red. */
-/* Overpass, the type of US highway signs. Served from this site (fonts/, SIL Open Font License).
-   One variable file per script covers every weight. */
+/* Palette, craft, and typography rooted in Southern California cartography:
+   pressed Caltrans porcelain enamel, Automobile Club lithograph paper,
+   regulatory speed-limit metal, poppy amber, and Sunset Boulevard vermilion. */
+
 @font-face {
   font-family: "Overpass";
   font-style: normal;
@@ -19,22 +19,153 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+/* ---------- Editions: Pacific Litho (default), Golden Hour, Nocturne ---------- */
+
 :root {
-  --ink: #15181b;
-  --asphalt: #59616a;
-  --line: rgba(21, 24, 27, 0.13);
-  --paper: #fff;
-  --wash: #f1f3ef;
-  --guide: #00664f;
-  --guide-deep: #004d3b;
-  --warn: #f5b800;
-  --fine: #d4281c;
-  --build: #69717a;
+  --ink: #181614;
+  --asphalt: #544f47;
+  --line: rgba(24, 22, 20, 0.13);
+  --line-strong: rgba(24, 22, 20, 0.24);
+  --paper: #fcf9f1;
+  --paper-glass: rgba(252, 249, 241, 0.94);
+  --wash: #efe8d8;
+  --wash-hover: #e5dcc7;
+  --map-bg: #ece2ce;
+  --guide: #005d47;
+  --guide-hi: #0a745b;
+  --guide-deep: #003e2f;
+  --guide-trim: #fdfaf2;
+  --guide-shadow: rgba(0, 56, 42, 0.34);
+  --link: #005d47;
+  --warn: #e69d00;
+  --fine: #c92a1e;
+  --build: #5b6770;
+  --terracotta: #c86b3c;
+  --btn-bg: #181614;
+  --btn-bg-hover: #000;
+  --btn-fg: #fcf9f1;
+  --chip-warn-bg: #fdebb6;
+  --chip-warn-fg: #181614;
+  --chip-fine-bg: #fcdad6;
+  --chip-fine-fg: #181614;
+  --notice-bg: #fdf0c6;
+  --notice-fg: #181614;
+  --count-shadow: rgba(200, 107, 60, 0.24);
+  --panel-shadow: 0 0 0 1px var(--line), 0 16px 40px rgba(28, 22, 14, 0.16), 0 2px 6px rgba(28, 22, 14, 0.08);
+  --sign-glow: 0 2px 6px rgba(24, 22, 20, 0.34);
+  --focus-ring: #181614;
+  --grain-opacity: 0.045;
+  /* Editorial frieze palette */
+  --art-sky-top: #cfe2e4;
+  --art-sky-bot: #f8e9cb;
+  --art-sun: #f0ae2e;
+  --art-ring: rgba(200, 107, 60, 0.34);
+  --art-hill-far: #b9c9a6;
+  --art-hill-near: #335c4e;
+  --art-road: #2b3532;
+  --art-dash: #f8e9cb;
+  --art-palm: #182b24;
+  --art-star: transparent;
+  --art-tag: #544f47;
   --font: "Overpass", "Helvetica Neue", Arial, sans-serif;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.22, 1.25, 0.36, 1);
   --sheet-h: 188px;
+  --search-b: 66px;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+:root[data-edition="sunset"] {
+  --ink: #22151e;
+  --asphalt: #5d4551;
+  --line: rgba(45, 25, 38, 0.14);
+  --line-strong: rgba(45, 25, 38, 0.26);
+  --paper: #fdf5ea;
+  --paper-glass: rgba(253, 245, 234, 0.94);
+  --wash: #f2e2cf;
+  --wash-hover: #e7d2bb;
+  --map-bg: #f1dcc5;
+  --guide: #0e524a;
+  --guide-hi: #176b60;
+  --guide-deep: #073832;
+  --guide-trim: #fcead0;
+  --guide-shadow: rgba(68, 28, 35, 0.34);
+  --link: #0e524a;
+  --warn: #de8700;
+  --fine: #c42430;
+  --build: #665b69;
+  --terracotta: #d96444;
+  --btn-bg: #22151e;
+  --btn-bg-hover: #10080d;
+  --btn-fg: #fdf5ea;
+  --chip-warn-bg: #fbe3b2;
+  --chip-warn-fg: #22151e;
+  --chip-fine-bg: #fad3d0;
+  --chip-fine-fg: #22151e;
+  --notice-bg: #fae6be;
+  --notice-fg: #22151e;
+  --count-shadow: rgba(217, 100, 68, 0.28);
+  --panel-shadow: 0 0 0 1px var(--line), 0 18px 42px rgba(68, 28, 38, 0.18), 0 2px 6px rgba(68, 28, 38, 0.08);
+  --focus-ring: #22151e;
+  --art-sky-top: #b88aa6;
+  --art-sky-bot: #f7ba82;
+  --art-sun: #ffe08a;
+  --art-ring: rgba(255, 224, 138, 0.55);
+  --art-hill-far: #8f5c73;
+  --art-hill-near: #4a263b;
+  --art-road: #2c1625;
+  --art-dash: #ffcf86;
+  --art-palm: #22111d;
+  --art-star: rgba(255, 240, 220, 0.35);
+  --art-tag: #5d4551;
+}
+
+:root[data-edition="noir"] {
+  --ink: #f3eee4;
+  --asphalt: #a6b2c0;
+  --line: rgba(226, 232, 240, 0.13);
+  --line-strong: rgba(226, 232, 240, 0.24);
+  --paper: #131820;
+  --paper-glass: rgba(19, 24, 32, 0.92);
+  --wash: #1d2531;
+  --wash-hover: #263141;
+  --map-bg: #0c1017;
+  --guide: #004e3b;
+  --guide-hi: #086851;
+  --guide-deep: #003427;
+  --guide-trim: #dcfaf0;
+  --guide-shadow: rgba(0, 0, 0, 0.62);
+  --link: #56e3be;
+  --warn: #ffc12e;
+  --fine: #ff4f42;
+  --build: #8899ab;
+  --terracotta: #d9a441;
+  --btn-bg: #f3eee4;
+  --btn-bg-hover: #ffffff;
+  --btn-fg: #131820;
+  --chip-warn-bg: #362a10;
+  --chip-warn-fg: #fde5a3;
+  --chip-fine-bg: #3a1919;
+  --chip-fine-fg: #ffd1cc;
+  --notice-bg: #2a2414;
+  --notice-fg: #f6ead0;
+  --count-shadow: rgba(255, 193, 46, 0.26);
+  --panel-shadow: 0 0 0 1px var(--line-strong), 0 20px 48px rgba(0, 0, 0, 0.56);
+  --sign-glow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 4px 14px rgba(0, 0, 0, 0.65);
+  --focus-ring: #f3eee4;
+  --grain-opacity: 0.03;
+  --art-sky-top: #090d16;
+  --art-sky-bot: #212a3d;
+  --art-sun: #f5b942;
+  --art-ring: rgba(245, 185, 66, 0.36);
+  --art-hill-far: #1b2436;
+  --art-hill-near: #0e141f;
+  --art-road: #080b12;
+  --art-dash: #ffc12e;
+  --art-palm: #05070b;
+  --art-star: rgba(243, 238, 228, 0.85);
+  --art-tag: #a6b2c0;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -49,20 +180,20 @@ html, body {
 body {
   font: 400 15px/1.45 var(--font);
   color: var(--ink);
-  background: var(--wash);
+  background: var(--map-bg);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.35s var(--ease), color 0.25s var(--ease);
 }
 
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
-h1, h2, p, ol, ul, dl, dd { margin: 0; padding: 0; }
+h1, h2, p, ol, ul, dl, dd, figure { margin: 0; padding: 0; }
 ol, ul { list-style: none; }
-a { color: var(--guide); text-underline-offset: 2px; }
+a { color: var(--link); text-underline-offset: 2px; }
 
-/* Ink ring on light surfaces: 17.8:1 on white. The search bar uses a white ring on green. */
-:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-h1:focus { outline: none; } /* a heading that takes focus after a view change */
+:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+h1:focus { outline: none; }
 
 .sr {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
@@ -71,18 +202,126 @@ h1:focus { outline: none; } /* a heading that takes focus after a view change */
 
 .noscript { position: fixed; inset: auto 0 0; padding: 16px; background: var(--paper); z-index: 9; }
 
-/* ---------- Map ---------- */
+/* ---------- Map & Procedural Art Canvas ---------- */
 
-#map { position: fixed; inset: 0; }
+#map { position: fixed; inset: 0; background: var(--map-bg); }
 .maplibregl-map { font: inherit; }
-.maplibregl-ctrl-group { border-radius: 10px; box-shadow: 0 2px 10px rgba(21, 24, 27, 0.16); }
-.maplibregl-ctrl-group:not(:empty) { box-shadow: 0 0 0 1px var(--line), 0 2px 10px rgba(21, 24, 27, 0.14); }
-.maplibregl-ctrl-attrib { font-size: 11px; }
 
-/* Camera markers. A dot from far away, a speed limit sign up close or near the address. */
+.art-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.maplibregl-ctrl-group {
+  border-radius: 11px;
+  background: var(--paper-glass);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 4px 16px rgba(21, 24, 27, 0.16);
+  overflow: hidden;
+}
+.maplibregl-ctrl-group:not(:empty) {
+  box-shadow: 0 4px 16px rgba(21, 24, 27, 0.16);
+}
+.maplibregl-ctrl-group button { background-color: transparent; }
+.maplibregl-ctrl-group button + button { border-top: 1px solid var(--line); }
+:root[data-edition="noir"] .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(0.92); }
+.maplibregl-ctrl.maplibregl-ctrl-attrib {
+  font-size: 11px;
+  background-color: var(--paper-glass);
+  color: var(--asphalt);
+  border: 1px solid var(--line);
+  border-right: 0;
+  border-bottom: 0;
+  border-radius: 9px 0 0 0;
+}
+.maplibregl-ctrl.maplibregl-ctrl-attrib a { color: var(--ink); }
+:root[data-edition="noir"] .maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact { background-color: var(--paper-glass); }
+:root[data-edition="noir"] .maplibregl-ctrl-attrib-button { background-color: transparent; filter: invert(0.9); }
+
+/* ---------- Floating Studio Edition Switcher & Coordinates Stamp ---------- */
+
+.studio {
+  position: fixed;
+  z-index: 4;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  pointer-events: none;
+}
+.studio > * { pointer-events: auto; }
+
+.studio__switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 99px;
+  background: var(--paper-glass);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 8px 24px rgba(21, 24, 27, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.studio__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 1px 11px 0 9px;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--asphalt);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition: background-color 0.22s var(--ease), color 0.22s var(--ease), transform 0.18s var(--ease);
+}
+.studio__btn svg {
+  width: 14px;
+  height: 14px;
+  margin-top: -2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.studio__btn:hover { color: var(--ink); background: var(--wash); }
+.studio__btn[aria-pressed="true"] {
+  background: var(--guide);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 61, 47, 0.28);
+}
+
+.studio__coord {
+  padding: 4px 10px 3px;
+  border-radius: 99px;
+  background: var(--paper-glass);
+  border: 1px solid var(--line);
+  color: var(--asphalt);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* ---------- Camera Markers & Pressed Speed Limit Signs ---------- */
+
 .cam { z-index: 1; }
 .cam.is-near { z-index: 2; }
-.cam.is-selected { z-index: 3; }
+.cam.is-hovered { z-index: 3; }
+.cam.is-selected { z-index: 4; }
 
 .cam__btn {
   all: unset;
@@ -92,16 +331,17 @@ h1:focus { outline: none; } /* a heading that takes focus after a view change */
   height: 24px;
   cursor: pointer;
   border-radius: 6px;
-  transition: transform 0.2s var(--ease);
+  transition: transform 0.24s var(--spring), opacity 0.2s var(--ease);
 }
-.cam__btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+.cam__btn:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; box-shadow: 0 0 0 2px var(--paper); }
 
 .cam__dot {
   width: 11px;
   height: 11px;
   border-radius: 50%;
   background: var(--status);
-  box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(21, 24, 27, 0.4);
+  box-shadow: 0 0 0 2px #fdfaf3, 0 0 0 3px rgba(21, 24, 27, 0.42), 0 2px 5px rgba(21, 24, 27, 0.25);
+  transition: transform 0.22s var(--spring);
 }
 
 [data-status="warn"] { --status: var(--warn); }
@@ -112,8 +352,12 @@ h1:focus { outline: none; } /* a heading that takes focus after a view change */
 .cam[data-status="build"] .cam__dot {
   width: 9px;
   height: 9px;
-  background: #fff;
+  background: #fdfaf3;
   box-shadow: 0 0 0 2px var(--build);
+}
+:root[data-edition="noir"] .cam[data-status="build"] .cam__dot {
+  background: #131820;
+  box-shadow: 0 0 0 2px #6d8096;
 }
 
 .cam .sign { display: none; }
@@ -121,11 +365,11 @@ h1:focus { outline: none; } /* a heading that takes focus after a view change */
 .cam.is-sign .cam__dot { display: none; }
 .cam.is-sign .sign { display: grid; }
 .cam.is-sign .cam__btn { width: 34px; height: 40px; }
+.cam.is-hovered:not(.is-selected) .cam__btn { transform: scale(1.22); }
 .cam.is-selected .cam__btn { transform: scale(1.4); }
-/* A camera in range with no room for a sign: a larger dot. */
 .cam.is-near:not(.is-sign) .cam__dot { transform: scale(1.35); }
 
-/* The speed limit sign */
+/* Regulatory speed limit sign — keeps exact 26px map width so layoutSigns stays clash-free. */
 .sign {
   --w: 26px;
   position: relative;
@@ -135,13 +379,13 @@ h1:focus { outline: none; } /* a heading that takes focus after a view change */
   align-content: center;
   width: var(--w);
   height: calc(var(--w) * 1.22);
-  background: #fff;
+  background: linear-gradient(160deg, #ffffff 0%, #f5f1e8 100%);
   border-radius: calc(var(--w) * 0.14);
   box-shadow:
     inset 0 0 0 calc(var(--w) * 0.04) #fff,
-    inset 0 0 0 calc(var(--w) * 0.1) var(--ink),
-    0 1px 5px rgba(21, 24, 27, 0.35);
-  color: var(--ink);
+    inset 0 0 0 calc(var(--w) * 0.1) #181614,
+    var(--sign-glow);
+  color: #181614;
   font-weight: 800;
   line-height: 1;
   text-align: center;
@@ -150,7 +394,6 @@ h1:focus { outline: none; } /* a heading that takes focus after a view change */
   font-size: calc(var(--w) * 0.56);
   font-weight: 800;
   letter-spacing: -0.03em;
-  /* Overpass sits high in its box. Nudge the figures to the optical middle. */
   transform: translateY(8%);
 }
 .sign__words {
@@ -160,7 +403,8 @@ h1:focus { outline: none; } /* a heading that takes focus after a view change */
   line-height: 1.12;
   margin-bottom: calc(var(--w) * 0.02);
 }
-/* Status lamp on the corner of the sign */
+
+/* Jewel-like signal lamp on the corner of the sign */
 .sign::after {
   content: "";
   position: absolute;
@@ -169,56 +413,82 @@ h1:focus { outline: none; } /* a heading that takes focus after a view change */
   width: calc(var(--w) * 0.4);
   height: calc(var(--w) * 0.4);
   border-radius: 50%;
-  background: var(--status);
-  box-shadow: 0 0 0 calc(var(--w) * 0.06) #fff;
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.72) 0%, transparent 45%), var(--status);
+  box-shadow: 0 0 0 calc(var(--w) * 0.06) #fff, 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 [data-status="build"] > .sign, .sign[data-status="build"] {
-  color: var(--build);
+  color: #5b6770;
   box-shadow:
     inset 0 0 0 calc(var(--w) * 0.04) #fff,
-    inset 0 0 0 calc(var(--w) * 0.1) var(--build),
-    0 1px 4px rgba(21, 24, 27, 0.22);
+    inset 0 0 0 calc(var(--w) * 0.1) #6a7580,
+    0 1px 4px rgba(21, 24, 27, 0.24);
 }
 [data-status="build"] > .sign::after, .sign[data-status="build"]::after {
   background: #fff;
-  box-shadow: inset 0 0 0 calc(var(--w) * 0.08) var(--build), 0 0 0 calc(var(--w) * 0.06) #fff;
+  box-shadow: inset 0 0 0 calc(var(--w) * 0.08) #6a7580, 0 0 0 calc(var(--w) * 0.06) #fff;
 }
-.sign--row { --w: 34px; }
-.sign--big { --w: 84px; }
-.sign--big b { font-size: calc(var(--w) * 0.5); }
-.sign--big::after { top: -7px; right: -7px; width: 18px; height: 18px; box-shadow: 0 0 0 3px #fff; }
-.sign--big[data-status="build"]::after { box-shadow: inset 0 0 0 4px var(--build), 0 0 0 3px #fff; }
 
-/* While a route shows, the cameras off it fade. A camera someone opened stays clear.
-   The fade goes on the button: MapLibre writes its own opacity on the marker itself. */
+.sign--row { --w: 34px; }
+.sign--big {
+  --w: 84px;
+  box-shadow:
+    inset 0 0 0 3.5px #fff,
+    inset 0 0 0 8.5px #181614,
+    0 10px 24px rgba(21, 24, 27, 0.22),
+    0 2px 5px rgba(21, 24, 27, 0.16);
+}
+.sign--big[data-status="build"] {
+  box-shadow:
+    inset 0 0 0 3.5px #fff,
+    inset 0 0 0 8.5px #6a7580,
+    0 10px 24px rgba(21, 24, 27, 0.18);
+}
+.sign--big::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 12px 12px, rgba(24, 22, 20, 0.28) 1.5px, transparent 2px),
+    radial-gradient(circle at calc(100% - 12px) 12px, rgba(24, 22, 20, 0.28) 1.5px, transparent 2px),
+    radial-gradient(circle at 12px calc(100% - 12px), rgba(24, 22, 20, 0.28) 1.5px, transparent 2px),
+    radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), rgba(24, 22, 20, 0.28) 1.5px, transparent 2px),
+    linear-gradient(130deg, rgba(255, 255, 255, 0.45) 0%, transparent 48%);
+  pointer-events: none;
+}
+.sign--big b { font-size: calc(var(--w) * 0.5); }
+.sign--big::after { top: -7px; right: -7px; width: 18px; height: 18px; box-shadow: 0 0 0 3px var(--paper), 0 2px 6px rgba(0, 0, 0, 0.28); }
+.sign--big[data-status="build"]::after { box-shadow: inset 0 0 0 4px #6a7580, 0 0 0 3px var(--paper); }
+
+/* Keep exact 0.3 opacity for off-route cameras during a drive. */
 .has-route .cam:not(.is-near):not(.is-selected) .cam__btn { opacity: 0.3; }
 
-/* A drive: the route, and the letters at its two ends */
+/* Drive endpoint shields & searched address pin */
 .pin--end {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   padding-top: 2px;
   color: #fff;
   font-size: 14px;
   font-weight: 800;
   line-height: 1;
 }
-.pin--end[data-end="to"] { background: var(--ink); }
+.pin--end[data-end="to"] { background: #181614; }
+:root[data-edition="noir"] .pin--end[data-end="to"] { background: var(--terracotta); color: #131820; }
 
-/* Address pin */
 .pin {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background: var(--guide);
-  border: 3px solid #fff;
-  box-shadow: 0 0 0 1px rgba(21, 24, 27, 0.35), 0 3px 10px rgba(21, 24, 27, 0.35);
+  background: radial-gradient(circle at 34% 30%, var(--guide-hi), var(--guide));
+  border: 3px solid #fdfaf3;
+  box-shadow: 0 0 0 1.5px rgba(24, 22, 20, 0.35), 0 4px 12px rgba(24, 22, 20, 0.35);
   z-index: 4;
 }
 
-/* ---------- Dock: search and panel ---------- */
+/* ---------- Dock: Caltrans Enamel Sign Search & Archival Print Panel ---------- */
 
 .dock {
   position: fixed;
@@ -234,20 +504,29 @@ h1:focus { outline: none; } /* a heading that takes focus after a view change */
 }
 .dock > * { pointer-events: auto; }
 
-/* Search bar, built like a freeway guide sign */
+/* Pressed porcelain-enamel freeway guide sign */
 .search {
   position: relative;
   flex: none;
   padding: 5px;
-  background: var(--guide);
-  border-radius: 13px;
+  background:
+    radial-gradient(circle at 11px 11px, rgba(255, 255, 255, 0.36) 1.2px, transparent 1.8px),
+    radial-gradient(circle at calc(100% - 11px) 11px, rgba(255, 255, 255, 0.36) 1.2px, transparent 1.8px),
+    radial-gradient(circle at 11px calc(100% - 11px), rgba(255, 255, 255, 0.36) 1.2px, transparent 1.8px),
+    radial-gradient(circle at calc(100% - 11px) calc(100% - 11px), rgba(255, 255, 255, 0.36) 1.2px, transparent 1.8px),
+    linear-gradient(175deg, var(--guide-hi) 0%, var(--guide) 48%, var(--guide-deep) 100%);
+  border-radius: 14px;
   box-shadow:
     inset 0 0 0 3px var(--guide),
-    inset 0 0 0 5px #fff,
-    0 8px 24px rgba(0, 61, 47, 0.28);
+    inset 0 0 0 5px var(--guide-trim),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 12px 28px var(--guide-shadow),
+    0 2px 5px rgba(0, 0, 0, 0.16);
   color: #fff;
+  transition: box-shadow 0.25s var(--ease);
 }
-.search:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
+.search:focus-within { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+
 .search__row {
   display: flex;
   align-items: center;
@@ -256,7 +535,6 @@ h1:focus { outline: none; } /* a heading that takes focus after a view change */
   padding: 0 5px 0 13px;
 }
 .search__row[hidden], .search__trip[hidden] { display: none; }
-/* A drive: two lines on the sign, start over end, like a guide sign with two exits. */
 .search__trip { padding: 0; }
 .search__trip .search__row { position: relative; height: 51px; padding: 0 5px 0 10px; }
 .search__trip .search__row + .search__row::before {
@@ -276,7 +554,7 @@ h1:focus { outline: none; } /* a heading that takes focus after a view change */
   height: 25px;
   padding-top: 2px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--guide-trim);
   color: var(--guide-deep);
   font-size: 14px;
   font-weight: 800;
@@ -305,8 +583,7 @@ h1:focus { outline: none; } /* a heading that takes focus after a view change */
   letter-spacing: 0.005em;
   text-overflow: ellipsis;
 }
-.search input::placeholder { color: rgba(255, 255, 255, 0.8); font-weight: 500; }
-/* Keep browser autofill (especially iPhone Contacts/Safari autofill) white-on-green inside the frame. */
+.search input::placeholder { color: rgba(255, 255, 255, 0.82); font-weight: 500; }
 .search input:-webkit-autofill,
 .search input:-webkit-autofill:hover,
 .search input:-webkit-autofill:focus {
@@ -333,6 +610,7 @@ h1:focus { outline: none; } /* a heading that takes focus after a view change */
   border-radius: 8px;
   background: none;
   color: #fff;
+  transition: background-color 0.16s var(--ease);
 }
 .search__clear { width: 32px; height: 36px; opacity: 0.88; }
 .search__clear svg { width: 20px; height: 20px; stroke-width: 2; }
@@ -347,7 +625,7 @@ h1:focus { outline: none; } /* a heading that takes focus after a view change */
   width: 1px;
   background: rgba(255, 255, 255, 0.34);
 }
-.search__btn:hover { background: rgba(255, 255, 255, 0.14); }
+.search__btn:hover { background: rgba(255, 255, 255, 0.15); }
 .search__btn[hidden] { display: none; }
 .search__btn.is-busy svg { animation: pulse 0.9s ease-in-out infinite alternate; }
 @keyframes pulse { to { opacity: 0.35; } }
@@ -363,8 +641,8 @@ h1:focus { outline: none; } /* a heading that takes focus after a view change */
   padding: 6px;
   background: var(--paper);
   color: var(--ink);
-  border-radius: 13px;
-  box-shadow: 0 0 0 1px var(--line), 0 14px 36px rgba(21, 24, 27, 0.2);
+  border-radius: 14px;
+  box-shadow: var(--panel-shadow);
 }
 .suggest[hidden] { display: none; }
 .suggest li {
@@ -376,60 +654,170 @@ h1:focus { outline: none; } /* a heading that takes focus after a view change */
 .suggest li strong { display: block; font-weight: 700; font-size: 16px; }
 .suggest li span { display: block; color: var(--asphalt); font-size: 14px; }
 .suggest li[role="option"]:hover { background: var(--wash); }
-.suggest li[aria-selected="true"] { background: var(--wash); outline: 2px solid var(--ink); outline-offset: -2px; }
+.suggest li[aria-selected="true"] { background: var(--wash); outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .suggest li.suggest__note { cursor: default; color: var(--asphalt); }
 
-/* Panel */
+/* Archival Cotton-Rag Panel */
 .panel {
+  position: relative;
   flex: 0 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
   background: var(--paper);
-  border-radius: 14px;
-  box-shadow: 0 0 0 1px var(--line), 0 12px 32px rgba(21, 24, 27, 0.14);
+  border-radius: 15px;
+  box-shadow: var(--panel-shadow);
   overflow: hidden;
   container-type: inline-size;
+  transition: background-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
 }
-.panel__grip { display: none; }
+
+/* Tactile letterpress paper micro-grain (CSP-clean data SVG) */
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Signature 4px Southern California highway triad bar */
+.panel__stripe {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  height: 4px;
+  background: linear-gradient(90deg, var(--guide) 0 58%, var(--warn) 58% 82%, var(--fine) 82% 100%);
+}
+
+.panel__grip { display: none; position: relative; z-index: 1; }
 .panel__body {
+  position: relative;
+  z-index: 1;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 22px 22px 18px;
+  padding: 20px 22px 18px;
 }
+
+/* ---------- Editorial Overview Frieze ---------- */
+
+.frieze {
+  margin: -4px 0 14px;
+}
+.frieze__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.frieze__sky-top { stop-color: var(--art-sky-top); }
+.frieze__sky-bot { stop-color: var(--art-sky-bot); }
+.frieze__stars circle { fill: var(--art-star); }
+.frieze__sun { fill: var(--art-sun); }
+.frieze__ring {
+  fill: none;
+  stroke: var(--art-ring);
+  stroke-width: 1;
+  stroke-dasharray: 2.5 3;
+}
+.frieze__ring--outer {
+  transform-origin: 274px 40px;
+  animation: apertureSpin 36s linear infinite;
+}
+.frieze__hill-far { fill: var(--art-hill-far); }
+.frieze__hill-near { fill: var(--art-hill-near); }
+.frieze__observatory { fill: var(--art-hill-near); }
+.frieze__road { fill: var(--art-road); }
+.frieze__road-dash {
+  fill: none;
+  stroke: var(--art-dash);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 4;
+}
+.frieze__trunk {
+  fill: none;
+  stroke: var(--art-palm);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+}
+.frieze__frond {
+  fill: none;
+  stroke: var(--art-palm);
+  stroke-width: 1.45;
+  stroke-linecap: round;
+}
+.frieze__baseline { stroke: var(--line-strong); stroke-width: 1; }
+.frieze__tag {
+  margin-top: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  color: var(--art-tag);
+}
+@keyframes apertureSpin { to { transform: rotate(360deg); } }
+
+/* Compact height screens keep the side panel sleek so the map owns the frame. */
+@media (max-height: 560px) {
+  .frieze { display: none; }
+}
+
+/* ---------- Typography, Meters & Editorial Components ---------- */
 
 h1 {
   font-size: 24px;
   font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.012em;
+  line-height: 1.14;
+  letter-spacing: -0.014em;
   text-wrap: balance;
 }
 h2 {
-  margin: 22px 0 2px;
-  font-size: 14px;
-  font-weight: 700;
+  margin: 22px 0 4px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--asphalt);
 }
-.lede { margin-top: 10px; font-size: 16px; max-width: 34ch; }
+.lede { margin-top: 9px; font-size: 15.5px; max-width: 34ch; }
 .hint { margin-top: 18px; color: var(--asphalt); }
 
-/* Placeholder rows while the camera data loads. Same height as the legend that replaces them. */
-.skeleton { display: grid; gap: 10px; margin-top: 22px; }
+.view-enter { animation: viewRise 0.28s var(--ease) both; }
+@keyframes viewRise {
+  from { opacity: 0.35; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Proportional status composition bar */
+.meter {
+  display: block;
+  width: 100%;
+  height: 7px;
+  margin-top: 14px;
+  overflow: visible;
+}
+.meter__seg--warn { fill: var(--warn); }
+.meter__seg--fine { fill: var(--fine); }
+.meter__seg--build { fill: var(--build); opacity: 0.48; }
+.meter__seg--other { fill: var(--ink); opacity: 0.55; }
+
+/* Placeholder rows while the camera data loads */
+.skeleton { display: grid; gap: 10px; margin-top: 20px; }
 .skeleton span {
   height: 44px;
   border-radius: 9px;
-  background: linear-gradient(90deg, var(--wash) 25%, #f8f9f6 50%, var(--wash) 75%) 0 0 / 300% 100%;
+  background: linear-gradient(90deg, var(--wash) 25%, var(--paper) 50%, var(--wash) 75%) 0 0 / 300% 100%;
   animation: shimmer 1.4s linear infinite;
 }
 .skeleton span:first-child { width: 42%; height: 40px; border-radius: 10px; }
 @keyframes shimmer { to { background-position: -150% 0; } }
-@media (prefers-reduced-motion: reduce) { .skeleton span { animation: none; } }
 
 /* Legend */
-.legend { margin-top: 18px; border-top: 1px solid var(--line); }
+.legend { margin-top: 14px; border-top: 1px solid var(--line); }
 .legend li {
   display: grid;
   grid-template-columns: 22px 1fr auto;
@@ -442,13 +830,14 @@ h2 {
   justify-self: center;
   width: 12px; height: 12px; border-radius: 50%;
   background: var(--status);
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--line);
 }
-[data-status="build"] > .legend__dot { background: #fff; box-shadow: inset 0 0 0 2.5px var(--build); }
+[data-status="build"] > .legend__dot { background: var(--paper); box-shadow: inset 0 0 0 2.5px var(--build); }
 .legend strong { display: block; font-weight: 700; }
 .legend small { display: block; color: var(--asphalt); font-size: 13.5px; line-height: 1.35; }
 .legend__n { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
 
-/* Count: one heading, "6 cameras within 2 miles of ..." */
+/* Monumental poster count heading */
 .count { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; font-size: 22px; }
 .count__n {
   font-size: 92px;
@@ -456,7 +845,8 @@ h2 {
   line-height: 0.74;
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
-  padding-top: 0.14em; /* Overpass figures sit high */
+  padding-top: 0.14em;
+  text-shadow: 3px 3px 0 var(--count-shadow);
 }
 .count__what small {
   display: block;
@@ -473,9 +863,10 @@ h2 {
 .notice {
   margin-top: 14px;
   padding: 11px 13px 10px;
-  border-radius: 9px;
-  background: #fff4cc;
-  box-shadow: inset 3px 0 0 var(--warn);
+  border-radius: 10px;
+  background: var(--notice-bg);
+  color: var(--notice-fg);
+  box-shadow: inset 3px 0 0 var(--warn), 0 0 0 1px var(--line);
   font-size: 14.5px;
 }
 
@@ -483,10 +874,11 @@ h2 {
 .seg {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  margin-top: 18px;
+  margin-top: 16px;
   padding: 3px;
-  border-radius: 10px;
+  border-radius: 11px;
   background: var(--wash);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 .seg button {
   height: 38px;
@@ -496,29 +888,48 @@ h2 {
   background: none;
   font-weight: 600;
   color: var(--asphalt);
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
 }
+.seg button:hover:not([aria-checked="true"]) { color: var(--ink); }
 .seg button[aria-checked="true"] {
-  background: var(--ink);
-  color: #fff;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
   font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
 }
 
 /* Camera list */
 .cams li + li { border-top: 1px solid var(--line); }
 .row {
+  position: relative;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 14px;
   width: calc(100% + 16px);
   margin: 0 -8px;
-  padding: 13px 8px 11px 14px;
+  padding: 13px 10px 11px 14px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 10px;
   background: none;
   text-align: left;
+  transition: background-color 0.16s var(--ease), transform 0.16s var(--ease);
 }
-.row:hover { background: var(--wash); }
+.row::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 11px;
+  bottom: 11px;
+  width: 3px;
+  border-radius: 99px;
+  background: var(--status);
+  opacity: 0;
+  transform: scaleY(0.4);
+  transition: opacity 0.18s var(--ease), transform 0.22s var(--spring);
+}
+.row:hover, .row:focus-visible { background: var(--wash); }
+.row:hover::before, .row:focus-visible::before { opacity: 1; transform: scaleY(1); }
 .row__main { min-width: 0; line-height: 1.3; }
 .row__main strong { display: block; font-size: 16px; font-weight: 700; }
 .row__main span { display: block; color: var(--asphalt); font-size: 14px; }
@@ -529,9 +940,10 @@ h2 {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 8px 1px;
+  padding: 3px 9px 1px;
   border-radius: 99px;
   background: var(--wash);
+  color: var(--ink);
   font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
@@ -542,17 +954,17 @@ h2 {
   margin-top: -2px;
   background: var(--status);
 }
-.chip[data-status="warn"] { background: #fff1c2; }
-.chip[data-status="fine"] { background: #fde3e0; }
+.chip[data-status="warn"] { background: var(--chip-warn-bg); color: var(--chip-warn-fg); }
+.chip[data-status="fine"] { background: var(--chip-fine-bg); color: var(--chip-fine-fg); }
 .chip[data-status="build"]::before { background: none; box-shadow: inset 0 0 0 2px var(--build); }
 
-/* On a narrow panel the status chip goes: the lamp on the sign still shows the status. */
 @container (max-width: 350px) {
   .row { gap: 11px; padding-left: 12px; }
   .row__side .chip { display: none; }
 }
 
-/* Camera detail */
+/* ---------- Camera Detail Specimen & Speed Enforcement Gauge ---------- */
+
 .back {
   display: inline-flex;
   align-items: center;
@@ -562,16 +974,63 @@ h2 {
   border: 0;
   border-radius: 8px;
   background: none;
-  font-weight: 600;
-  color: var(--guide);
+  font-weight: 700;
+  color: var(--link);
 }
 .back:hover { background: var(--wash); }
 .back svg { width: 18px; height: 18px; margin-top: -2px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
-.detail { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; padding: 6px 6px 0 8px; }
+.detail {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 12px 12px 14px 12px;
+  border-radius: 12px;
+  background: var(--wash);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
 .detail p { margin: 4px 0 10px; color: var(--asphalt); }
 
-.facts { margin-top: 22px; border-top: 1px solid var(--line); }
+/* Visual speed enforcement caliper */
+.gauge {
+  margin-top: 16px;
+  padding: 12px 14px 10px;
+  border-radius: 11px;
+  background: var(--wash);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.gauge__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--asphalt);
+}
+.gauge__trigger {
+  color: var(--ink);
+  letter-spacing: 0.01em;
+  text-transform: none;
+  font-size: 13px;
+}
+.gauge__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.gauge__safe { fill: var(--guide); opacity: 0.36; }
+.gauge__buffer { fill: var(--asphalt); opacity: 0.24; }
+.gauge__t1 { fill: var(--warn); }
+.gauge__t2 { fill: var(--terracotta); }
+.gauge__t3 { fill: var(--fine); }
+.gauge__pin { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.gauge__dot { fill: var(--paper); stroke: var(--fine); stroke-width: 2.5; }
+.gauge__lbl { fill: var(--asphalt); font-size: 10.5px; font-weight: 700; font-family: var(--font); }
+.gauge__lbl--hot { fill: var(--ink); }
+
+.facts { margin-top: 18px; border-top: 1px solid var(--line); }
 .facts div {
   display: grid;
   grid-template-columns: 9.5em 1fr;
@@ -590,59 +1049,70 @@ h2 {
   margin-top: 18px;
   padding: 2px 16px 0;
   border-radius: 10px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
   font-weight: 700;
   text-decoration: none;
+  transition: background-color 0.16s var(--ease), transform 0.16s var(--ease);
 }
-.btn:hover { background: #000; }
+.btn:hover { background: var(--btn-bg-hover); }
+.btn:active { transform: translateY(1px); }
 button.btn { border: 0; }
-.btn--quiet { background: var(--wash); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
-.btn--quiet:hover { background: #e6e9e3; }
+.btn--quiet { background: var(--wash); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.btn--quiet:hover { background: var(--wash-hover); }
 .btn--quiet svg .fill { fill: currentColor; stroke: none; }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .actions .btn { margin-top: 0; }
 .actions--tight { margin-top: 12px; }
 .actions--tight .btn { height: 34px; padding: 2px 12px 0; border-radius: 9px; font-size: 14px; font-weight: 600; }
 .actions--tight .btn svg { width: 17px; height: 17px; margin-right: 6px; }
 .btn svg { flex: none; width: 20px; height: 20px; margin: -2px 8px 0 -2px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Route choices: one row for each route, with its camera count */
-.routes { display: grid; gap: 8px; margin-top: 18px; }
+/* Drive route placards */
+.routes { display: grid; gap: 8px; margin-top: 16px; }
 .routes button {
   display: grid;
-  grid-template-columns: 3.1em 1fr;
+  grid-template-columns: 4.35em 1fr;
   gap: 12px;
   align-items: center;
-  padding: 11px 14px 9px 10px;
+  padding: 12px 14px 10px 12px;
   border: 0;
-  border-radius: 11px;
+  border-radius: 12px;
   background: var(--wash);
+  box-shadow: inset 0 0 0 1px var(--line);
   text-align: left;
   line-height: 1.3;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
-.routes button[aria-checked="true"] { background: var(--ink); color: #fff; }
+.routes button:hover:not([aria-checked="true"]) { background: var(--wash-hover); }
+.routes button[aria-checked="true"] {
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
 .routes__n {
   display: grid;
   justify-items: center;
+  padding-right: 12px;
+  border-right: 1px dashed var(--line-strong);
   font-size: 30px;
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   padding-top: 0.1em;
 }
+.routes button[aria-checked="true"] .routes__n { border-right-color: currentColor; opacity: 0.96; }
 .routes__n small { font-size: 11.5px; font-weight: 600; letter-spacing: 0.01em; margin-top: 1px; }
 .routes strong { display: block; font-size: 16px; font-weight: 700; }
 .routes small { display: block; font-size: 13.5px; }
-.routes button > span:last-child small { opacity: 0.82; }
+.routes button > span:last-child small { opacity: 0.84; }
 .trip__sum { margin-top: 6px; color: var(--asphalt); }
 .crossed { margin-top: 22px; }
 .crossed p { padding: 0 0 6px; color: var(--asphalt); font-size: 14px; }
 .crossed .cams { padding-bottom: 6px; }
 
 /* Fines and source */
-.foot { margin-top: 24px; }
-/* Fold-away lists: the fines table and the all-cameras list */
+.foot { margin-top: 22px; }
 .fold { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .fold summary {
   display: flex;
@@ -672,13 +1142,12 @@ button.btn { border: 0; }
 .how ul { padding: 0 0 12px; color: var(--asphalt); font-size: 14px; }
 .how li { position: relative; padding: 3px 0 3px 14px; }
 .how li::before { content: ""; position: absolute; left: 0; top: 0.75em; width: 5px; height: 5px; border-radius: 50%; background: var(--asphalt); }
-.all { margin-top: 18px; border-top: 0; }
+.all { margin-top: 16px; border-top: 0; }
 .all .cams { padding-bottom: 6px; }
 .source { margin-top: 14px; color: var(--asphalt); font-size: 13px; line-height: 1.45; }
 
 /* ---------- Phone: search on top, panel as a bottom sheet ---------- */
 
-/* Same query as `phone` in app.js. A short, wide screen keeps the side panel. */
 @media (max-width: 719px) and (min-height: 480px) {
   .dock { position: static; width: auto; max-height: none; display: contents; }
 
@@ -693,6 +1162,14 @@ button.btn { border: 0; }
   .search__trip .search__row { height: 49px; }
   .suggest { max-height: min(46dvh, calc(100dvh - 145px), 360px); }
 
+  .studio {
+    top: calc(var(--search-b) + 8px);
+    right: calc(env(safe-area-inset-right, 0px) + 10px);
+  }
+  .studio__coord { display: none; }
+  .studio__btn { height: 28px; padding: 1px 8px 0 7px; font-size: 11.5px; gap: 4px; }
+  .studio__btn svg { width: 13px; height: 13px; }
+
   .panel {
     position: fixed;
     z-index: 6;
@@ -701,7 +1178,7 @@ button.btn { border: 0; }
     bottom: 0;
     height: var(--sheet-h);
     border-radius: 20px 20px 0 0;
-    box-shadow: 0 0 0 1px var(--line), 0 -8px 30px rgba(21, 24, 27, 0.16);
+    box-shadow: 0 0 0 1px var(--line-strong), 0 -10px 32px rgba(21, 24, 27, 0.2);
     transition: height 0.32s var(--ease);
     will-change: height;
   }
@@ -719,13 +1196,12 @@ button.btn { border: 0; }
     touch-action: none;
     cursor: grab;
   }
-  .panel__grip span { width: 40px; height: 5px; border-radius: 99px; background: rgba(21, 24, 27, 0.55); }
+  .panel__grip span { width: 40px; height: 5px; border-radius: 99px; background: var(--asphalt); opacity: 0.65; }
   .panel__grip:focus-visible { outline-offset: -4px; }
 
   .panel__body { padding: 2px 20px calc(var(--safe-b) + 20px); }
 
   h1 { font-size: 22px; }
-  /* The small sheet shows the heading, the counts and the two buttons. The buttons say the rest. */
   .wide-only { display: none; }
   .count { font-size: 20px; }
   .count__n { font-size: 80px; }
@@ -737,14 +1213,45 @@ button.btn { border: 0; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
-/* A very narrow phone: the address field needs the room more than the looking glass does. */
 @media (max-width: 380px) {
   #near { padding-left: 7px; }
   #near .search__icon { display: none; }
   .search__trip .search__row { padding-left: 7px; padding-right: 3px; }
 }
 
-/* The page for a link that goes nowhere (404.html) */
-body.lost { display: grid; place-items: center; padding: 24px; overflow: auto; }
-.lost__card { max-width: 420px; padding: 32px 28px; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line), 0 12px 32px rgba(21, 24, 27, 0.14); }
-.lost__card img { display: block; margin-bottom: 18px; }
+/* ---------- 404 Page: California Dead-End Lithograph Card ---------- */
+
+body.lost {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow: auto;
+  background: radial-gradient(circle at 20% 15%, #f5ecdc 0%, #e7dbc5 100%);
+}
+.lost__card {
+  position: relative;
+  max-width: 430px;
+  width: 100%;
+  padding: 0 0 28px;
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: var(--panel-shadow);
+  overflow: hidden;
+}
+.lost__card > :not(.panel__stripe) { margin-left: 26px; margin-right: 26px; }
+.lost__art { margin-top: 22px; margin-bottom: 16px; }
+.lost__art svg { display: block; width: 100%; height: auto; border-radius: 10px; }
+.lost__sky { fill: #d4e4e6; }
+.lost__sun { fill: #f0ae2e; }
+.lost__hill { fill: #335c4e; }
+.lost__post { fill: #544f47; }
+.lost__diamond { fill: #f5b800; stroke: #181614; stroke-width: 2; }
+.lost__diamond-in { fill: none; stroke: #181614; stroke-width: 2.2; }
+.lost__sign-txt { fill: #181614; font: 800 10.5px/1 var(--font); letter-spacing: 0.04em; }
+.lost__code {
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--asphalt);
+}

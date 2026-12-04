@@ -26,7 +26,7 @@
       ]
     },
     {
-      "source": "/(app\\.js|lib\\.js|styles\\.css)",
+      "source": "/(app\\.js|art\\.js|lib\\.js|styles\\.css)",
       "headers": [
         {
           "key": "Cache-Control",
